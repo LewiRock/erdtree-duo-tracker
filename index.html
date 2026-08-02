@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Shadow of the Erdtree two-player route tracker">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%98%3C/text%3E%3C/svg%3E">
+<title>Shadow of the Erdtree — Two-Tarnished Route</title>
+</head>
+<body>
+<title>Shadow of the Erdtree — Two-Tarnished Route</title>
+<style>
+  :root{
+    --ground:#171209; --panel:#1f1810; --panel-2:#261e13; --line:#3a2f1e;
+    --ink:#e9dfc6; --ink-dim:#a89a7c; --ink-faint:#7d7159;
+    --gold:#c9a961; --gold-hi:#e8cd7f; --gold-dim:#8a7648;
+    --ember:#d96a45; --ember-deep:#b34a28; --ember-ink:#ffd9c9;
+    --mist:#8fb2ba; --mist-deep:#5f838c; --mist-ink:#d8ecf0;
+    --ok:#9dbd7e;
+    --halo:rgba(201,169,97,.10);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --ground:#f0e8d4; --panel:#f8f2e2; --panel-2:#efe6cf; --line:#d4c6a4;
+      --ink:#2c2415; --ink-dim:#6b5d42; --ink-faint:#8d7f63;
+      --gold:#8a6b2b; --gold-hi:#6d5222; --gold-dim:#a98f56;
+      --ember:#a63c1a; --ember-deep:#8a3012; --ember-ink:#7a2a10;
+      --mist:#48707c; --mist-deep:#5f838c; --mist-ink:#2f545f;
+      --ok:#5a7d3b;
+      --halo:rgba(138,107,43,.12);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#171209; --panel:#1f1810; --panel-2:#261e13; --line:#3a2f1e;
+    --ink:#e9dfc6; --ink-dim:#a89a7c; --ink-faint:#7d7159;
+    --gold:#c9a961; --gold-hi:#e8cd7f; --gold-dim:#8a7648;
+    --ember:#d96a45; --ember-deep:#b34a28; --ember-ink:#ffd9c9;
+    --mist:#8fb2ba; --mist-deep:#5f838c; --mist-ink:#d8ecf0;
+    --ok:#9dbd7e;
+    --halo:rgba(201,169,97,.10);
+  }
+  :root[data-theme="light"]{
+    --ground:#f0e8d4; --panel:#f8f2e2; --panel-2:#efe6cf; --line:#d4c6a4;
+    --ink:#2c2415; --ink-dim:#6b5d42; --ink-faint:#8d7f63;
+    --gold:#8a6b2b; --gold-hi:#6d5222; --gold-dim:#a98f56;
+    --ember:#a63c1a; --ember-deep:#8a3012; --ember-ink:#7a2a10;
+    --mist:#48707c; --mist-deep:#5f838c; --mist-ink:#2f545f;
+    --ok:#5a7d3b;
+    --halo:rgba(138,107,43,.12);
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:'Iowan Old Style','Palatino Nova','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+    line-height:1.62; font-size:17px; margin:0;
+  }
+  .u{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+  a{color:var(--gold-hi); text-decoration-color:var(--gold-dim); text-underline-offset:3px}
+  a:hover{color:var(--gold)}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:2px}
+  .wrap{max-width:780px; margin:0 auto; padding:0 20px 90px}
+  em{color:var(--ink-dim)}
+  strong{color:var(--gold-hi); font-weight:600}
+  ::selection{background:var(--gold); color:var(--ground)}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{max-width:780px; margin:0 auto; padding:9px 20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .brand{font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); white-space:nowrap}
+  .stat{
+    font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; font-variant-numeric:tabular-nums;
+    border:1px solid var(--line); border-radius:999px; padding:3px 10px; color:var(--ink-dim); white-space:nowrap;
+  }
+  .stat b{color:var(--gold-hi); font-weight:600}
+  .stat .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:0}
+  .dot-a{background:var(--gold)} .dot-b{background:var(--mist)}
+  .jump{margin-left:auto; position:relative}
+  .jump summary{list-style:none; cursor:pointer; font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); border:1px solid var(--line); border-radius:999px; padding:3px 12px}
+  .jump summary::-webkit-details-marker{display:none}
+  .jump[open] summary{color:var(--gold)}
+  .jump-menu{
+    position:absolute; right:0; top:calc(100% + 8px); background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:10px 14px; min-width:250px; max-height:60vh; overflow:auto; box-shadow:0 12px 30px rgba(0,0,0,.35);
+  }
+  .jump-menu a{display:block; padding:4px 0; font-size:14px; text-decoration:none; color:var(--ink)}
+  .jump-menu a:hover{color:var(--gold-hi)}
+  .jump-menu .sep{border-top:1px solid var(--line); margin:8px 0}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; padding:72px 0 44px; text-align:center}
+  .hero::before{
+    content:""; position:absolute; inset:-40px -200px auto; height:340px; pointer-events:none;
+    background:radial-gradient(ellipse 60% 100% at 50% 0%, var(--halo), transparent 70%);
+  }
+  .hero-kicker{font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-dim); margin:0 0 18px}
+  h1{
+    font-size:clamp(34px, 6vw, 54px); font-weight:500; letter-spacing:.02em; line-height:1.12;
+    margin:0 0 14px; color:var(--ink); text-wrap:balance;
+  }
+  h1 .accent{color:var(--gold-hi)}
+  .hero-sub{font-size:18px; color:var(--ink-dim); max-width:56ch; margin:0 auto 8px; font-style:italic}
+  .hero-meta{font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); margin-top:22px}
+  .rule{border:none; height:1px; background:linear-gradient(90deg, transparent, var(--gold-dim), transparent); margin:34px auto; max-width:420px}
+
+  /* ---------- you are here ---------- */
+  .here{
+    border:1px solid var(--gold-dim); background:var(--panel); border-radius:10px;
+    padding:20px 24px; margin:8px 0 30px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.2), 0 0 40px var(--halo);
+  }
+  .here h2{margin:0 0 10px; font-size:13px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:600}
+  .here ul{margin:0; padding-left:20px}
+  .here li{margin:4px 0}
+  .here .next{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); color:var(--ink)}
+
+  /* ---------- parts & phases ---------- */
+  .part{margin-top:70px}
+  .part-head{text-align:center; margin-bottom:30px}
+  .part-eyebrow{font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold-dim); margin:0 0 8px}
+  .part-head h2{font-size:clamp(24px,4vw,32px); font-weight:500; margin:0; letter-spacing:.03em; text-wrap:balance}
+  .part-head p{color:var(--ink-dim); font-style:italic; max-width:58ch; margin:10px auto 0}
+
+  .phase{
+    border:1px solid var(--line); border-left:2px solid var(--gold-dim); border-radius:0 10px 10px 0;
+    background:var(--panel); margin:26px 0; padding:0 26px 20px; overflow:hidden;
+  }
+  .phase-head{display:flex; align-items:baseline; gap:14px; padding:18px 0 6px; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap}
+  .ph-num{
+    flex:none; width:34px; height:34px; border-radius:50%; border:1px solid var(--gold-dim); color:var(--gold-hi);
+    display:flex; align-items:center; justify-content:center; font-size:15px; align-self:center;
+    font-family:ui-sans-serif,system-ui,sans-serif; font-variant-numeric:tabular-nums; background:var(--panel-2);
+  }
+  .phase-head h3{margin:0; font-size:21px; font-weight:600; letter-spacing:.02em}
+  .ph-bless{margin-left:auto; font-family:ui-sans-serif,system-ui,sans-serif; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); border:1px solid var(--line); padding:3px 10px; border-radius:999px; white-space:nowrap; align-self:center}
+  .ph-bless b{color:var(--gold-hi)}
+  .grace-note{font-style:italic; color:var(--ink-faint); font-size:15px; margin:4px 0 12px}
+  .phase h4{
+    font-family:ui-sans-serif,system-ui,sans-serif; font-size:11.5px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--gold); margin:20px 0 8px; font-weight:600;
+  }
+  .phase p{margin:8px 0}
+  .phase ul{margin:6px 0; padding-left:4px; list-style:none}
+  .phase ul.plain{padding-left:22px; list-style:disc}
+  .phase ul.plain li{margin:5px 0}
+
+  /* ---------- chips ---------- */
+  .chip{
+    display:inline-block; font-family:ui-sans-serif,system-ui,sans-serif; font-size:10px; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; border-radius:3px; padding:1.5px 7px; vertical-align:1.5px; margin-right:7px;
+  }
+  .chip-lock{background:var(--ember-deep); color:#fff}
+  .chip-quest{background:var(--gold); color:var(--ground)}
+  .chip-coop{background:var(--mist-deep); color:#fff}
+  .chip-done{background:var(--ok); color:var(--ground)}
+  .chip-ghost{border:1px solid var(--line); color:var(--ink-dim); background:transparent}
+
+  /* ---------- checklist rows ---------- */
+  li.ck{display:flex; gap:12px; align-items:flex-start; padding:5px 0; border-bottom:1px dotted color-mix(in srgb, var(--line) 60%, transparent)}
+  li.ck:last-child{border-bottom:none}
+  .pips{flex:none; display:flex; gap:6px; padding-top:5px}
+  .pip{
+    width:16px; height:16px; border-radius:50%; cursor:pointer; padding:0;
+    border:1.5px solid var(--gold-dim); background:transparent; transition:background .15s, border-color .15s, box-shadow .15s;
+  }
+  .pip[data-w="1"]{border-color:var(--mist-deep)}
+  .pip:hover{box-shadow:0 0 0 3px var(--halo)}
+  .pip.on[data-w="0"]{background:var(--gold); border-color:var(--gold)}
+  .pip.on[data-w="1"]{background:var(--mist); border-color:var(--mist)}
+  .ck-label{flex:1; min-width:0}
+  .ck .where{color:var(--ink-dim); font-style:italic}
+  .ck.checked-a .ck-label{color:var(--ink-dim)}
+
+  /* ---------- beats & warnings ---------- */
+  .beat{border:1px solid var(--line); border-left:3px solid var(--gold); background:var(--panel-2); border-radius:0 8px 8px 0; padding:12px 16px; margin:12px 0}
+  .beat.warn{border-left-color:var(--ember); background:color-mix(in srgb, var(--ember-deep) 10%, var(--panel-2))}
+  .beat.coop{border-left-color:var(--mist-deep)}
+  .beat p{margin:4px 0}
+  .beat ol{margin:6px 0 2px; padding-left:22px}
+  .beat ol li{margin:4px 0}
+
+  /* ---------- seal panels ---------- */
+  .seal{
+    border:1px solid var(--ember-deep); border-radius:10px; background:color-mix(in srgb, var(--ember-deep) 8%, var(--panel));
+    padding:20px 24px; margin:20px 0;
+  }
+  .seal-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px}
+  .seal-head h3{margin:0; font-size:19px; color:var(--ember); font-weight:600}
+  .seal .trigger{font-style:italic; color:var(--ink-dim); margin:2px 0 10px}
+  .seal ul{margin:6px 0; padding-left:22px}
+  .seal li{margin:4px 0}
+  .seal h5{font-family:ui-sans-serif,system-ui,sans-serif; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--ember); margin:12px 0 4px; font-weight:700}
+
+  /* ---------- covenant blocks ---------- */
+  .cov{display:grid; grid-template-columns:1fr; gap:14px}
+  .cov-block{border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:16px 20px}
+  .cov-block h3{margin:0 0 8px; font-size:16px; font-weight:600; color:var(--gold-hi); letter-spacing:.02em}
+  .cov-block p{margin:6px 0}
+  .cov-block ul{margin:6px 0; padding-left:20px}
+  .cov-block li{margin:4px 0}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em; background:var(--panel-2); border:1px solid var(--line); border-radius:4px; padding:1px 6px}
+
+  /* ---------- tables ---------- */
+  .tblwrap{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:8px}
+  table{border-collapse:collapse; width:100%; min-width:560px; font-size:15px}
+  th{
+    font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--gold); text-align:left; padding:10px 14px; border-bottom:1px solid var(--gold-dim); background:var(--panel-2); font-weight:600;
+  }
+  td{padding:9px 14px; border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num{font-family:ui-sans-serif,system-ui,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--gold-hi)}
+  tbody tr:hover td{background:color-mix(in srgb, var(--gold) 4%, transparent)}
+
+  /* ---------- npc appendix ---------- */
+  .npc{border-top:1px solid var(--line); padding:16px 0 6px; margin-top:10px}
+  .npc h3{margin:0 0 6px; font-size:18px; font-weight:600}
+  .npc .role{color:var(--ink-faint); font-style:italic; font-size:14.5px; margin-left:8px; font-weight:400}
+  .npc ul{margin:6px 0 10px; padding-left:22px}
+  .npc li{margin:4px 0}
+
+  /* ---------- footer ---------- */
+  .honesty{border:1px dashed var(--line); border-radius:10px; padding:16px 20px; margin:20px 0; color:var(--ink-dim); font-size:15px}
+  .honesty h3{margin:0 0 8px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim); font-weight:600}
+  .honesty ul{margin:6px 0; padding-left:20px}
+  .sources{font-size:14px; color:var(--ink-dim); columns:2; column-gap:30px}
+  .sources a{color:var(--ink-dim)}
+  .sources a:hover{color:var(--gold-hi)}
+  @media (max-width:640px){ .sources{columns:1} }
+  .foot-end{text-align:center; margin-top:50px; color:var(--ink-faint); font-style:italic}
+  .resetbtn{
+    font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    background:transparent; border:1px solid var(--line); color:var(--ink-faint); border-radius:999px; padding:5px 14px; cursor:pointer;
+  }
+  .resetbtn:hover{color:var(--ember); border-color:var(--ember-deep)}
+
+  /* ---------- live sync ---------- */
+  button.stat{cursor:pointer}
+  .stat-btn{background:transparent; color:var(--gold); border-color:var(--gold-dim)}
+  .stat-btn:hover{color:var(--gold-hi)}
+  .stat-btn.live{color:var(--ok); border-color:var(--ok)}
+  .stat-btn.err{color:var(--ember); border-color:var(--ember-deep)}
+  dialog#join-dlg{background:var(--panel); color:var(--ink); border:1px solid var(--gold-dim); border-radius:12px; padding:22px 26px; max-width:420px; width:calc(100vw - 60px); font-family:ui-sans-serif,system-ui,sans-serif}
+  dialog#join-dlg::backdrop{background:rgba(10,7,3,.62)}
+  dialog#join-dlg h3{margin:0 0 8px; font-size:17px; color:var(--gold-hi)}
+  dialog#join-dlg p{margin:6px 0; font-size:13.5px; color:var(--ink-dim); line-height:1.5}
+  dialog#join-dlg input{width:100%; box-sizing:border-box; margin:10px 0 2px; padding:9px 12px; font-size:15px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; color:var(--ink)}
+  .dlg-row{display:flex; gap:10px; margin-top:14px; justify-content:flex-end}
+  .dlg-row button{font-size:12px; letter-spacing:.06em; text-transform:uppercase; border-radius:999px; padding:7px 18px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--ink-dim)}
+  .dlg-row button#join-go{background:var(--gold); border-color:var(--gold); color:var(--ground); font-weight:700}
+  .dlg-note{color:var(--ember) !important}
+
+  /* ---------- atlas ---------- */
+  .mapwrap{border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:10px; overflow-x:auto}
+  #lsmap{display:block; min-width:720px; width:100%; height:auto}
+  #lsmap .rgn{fill:var(--panel-2); stroke:var(--line); stroke-width:1.2}
+  #lsmap .rgn.major{stroke:var(--gold-dim)}
+  #lsmap .rgn-label{fill:var(--ink); font-size:12.5px; text-anchor:middle}
+  #lsmap .sub{fill:var(--ink-dim); font-size:9.5px; text-anchor:middle; font-family:ui-sans-serif,system-ui,sans-serif}
+  #lsmap .subdot{fill:var(--ink-faint)}
+  #lsmap .cnt{fill:var(--ink-faint); font-size:10.5px; text-anchor:middle; font-family:ui-sans-serif,system-ui,sans-serif}
+  #lsmap .boss{fill:var(--ember)}
+  #lsmap .routeline{fill:none; stroke:var(--gold); stroke-width:1.6; stroke-dasharray:5 6; opacity:.5}
+  #lsmap .med-c{fill:var(--panel); stroke:var(--gold); stroke-width:1.4}
+  #lsmap .med-c.seal{stroke:var(--ember); stroke-width:2}
+  #lsmap .med-t{fill:var(--gold-hi); font-size:11px; font-weight:700; text-anchor:middle; font-family:ui-sans-serif,system-ui,sans-serif}
+  #lsmap a{cursor:pointer}
+  #lsmap a:hover .med-c, #lsmap a:focus .med-c{fill:var(--panel-2); stroke:var(--gold-hi)}
+  #lsmap .start-star{fill:var(--gold-hi)}
+  .map-legend{font-family:ui-sans-serif,system-ui,sans-serif; font-size:12.5px; color:var(--ink-dim); margin-top:10px; line-height:1.7}
+  .map-legend .boss{color:var(--ember)}
+
+  /* ---------- blessings ---------- */
+  .bless-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; margin-bottom:14px}
+  .bless-card{border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:16px 20px}
+  .bless-card h3{margin:0 0 4px; font-size:16.5px; color:var(--gold-hi)}
+  .bless-card .feeds{font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 10px}
+  .bless-card ul{margin:6px 0; padding-left:20px}
+  .bless-card li{margin:5px 0}
+</style>
+
+<div class="topbar u">
+  <div class="topbar-in">
+    <span class="brand">Erdtree · Duo Route</span>
+    <span class="stat" id="stat-a" title="Lead world — fragments &amp; blessing"><span class="dot dot-a"></span>Lv <b>1</b> · 1/50</span>
+    <span class="stat" id="stat-b" title="Second world — fragments &amp; blessing"><span class="dot dot-b"></span>Lv <b>0</b> · 0/50</span>
+    <span class="stat" id="stat-rem" title="Remembrance bosses (lead world)">Rem <b>0</b>/11</span>
+    <button class="stat stat-btn" id="sync-chip" type="button" title="Share one live checklist with your partner">Start live sync</button>
+    <details class="jump">
+      <summary>Jump</summary>
+      <div class="jump-menu">
+        <a href="#covenant">I · The Co-op Covenant</a>
+        <a href="#blessings">I½ · The Two Blessings</a>
+        <a href="#seals">II · The Four Seals</a>
+        <a href="#worldmap">Atlas · The World Map</a>
+        <a href="#route">III · The Route</a>
+        <div class="sep"></div>
+        <a href="#phase-1">1 · Gravesite Plain sweep</a>
+        <a href="#phase-2">2 · Belurat</a>
+        <a href="#phase-3">3 · Castle Ensis</a>
+        <a href="#phase-4">4 · Scadu Altus core</a>
+        <a href="#phase-5">5 · Break the charm</a>
+        <a href="#phase-6">6 · The southern loop</a>
+        <a href="#phase-7">7 · Shadow Keep &amp; Messmer</a>
+        <a href="#phase-8">8 · Scaduview &amp; Hinterland</a>
+        <a href="#phase-9">9 · The Abyss</a>
+        <a href="#phase-10">10 · Metyr &amp; Ymir</a>
+        <a href="#phase-11">11 · Rauh Base</a>
+        <a href="#phase-12">12 · Ruins of Rauh &amp; Romina</a>
+        <a href="#phase-13">13 · Jagged Peak &amp; Bayle</a>
+        <a href="#phase-14">14 · The burning &amp; Enir-Ilim</a>
+        <div class="sep"></div>
+        <a href="#tables">IV · Boss reference</a>
+        <a href="#npcs">V · NPC appendix</a>
+        <a href="#lists">VI · Master lists</a>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="hero-kicker u">Elden Ring · Shadow of the Erdtree · PS5 co-op</p>
+  <h1>The Land of Shadow,<br><span class="accent">Together</span></h1>
+  <p class="hero-sub">A two-Tarnished route from the Gravesite to the Gate of Divinity — every fragment, every boss, every quest kept alive.</p>
+  <p class="hero-meta u">Prepared for Lewis &amp; his co-Tarnished · verified against patch 1.16.2 · August 2026</p>
+</header>
+
+<section class="here">
+  <h2 class="u">You are here</h2>
+  <ul>
+    <li><strong>Gravesite Plain</strong> — map fragment claimed at Three-Path Cross.</li>
+    <li>Scadutree Fragment <strong>1 / 50</strong> → Blessing <strong>+1</strong>.</li>
+    <li><span class="chip chip-done u">Done</span>Blackgaol Knight felled in the Western Nameless Mausoleum — the Greatsword of Solitude and the full Solitude set are already in your pocket, and that greatsword is a top-tier strength weapon for this entire DLC. That was one of the hardest early fights; a good omen.</li>
+  </ul>
+  <p class="next"><strong>Next waypoint:</strong> read Part I with your friend (ten minutes, it decides how the whole run works), then start Phase 1 — the Gravesite Plain grand sweep.</p>
+</section>
+
+<!-- ============ PART I ============ -->
+<section class="part" id="covenant">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part I</p>
+    <h2>The Co-op Covenant</h2>
+    <p>How two Tarnished actually share one campaign on PS5 — settle this before the first summon.</p>
+  </div>
+
+  <div class="cov">
+    <div class="cov-block">
+      <h3>What each of you needs</h3>
+      <ul>
+        <li>Both accounts: <strong>Elden Ring + the DLC purchased</strong>, and <strong>PS Plus</strong> (any tier). PS4 ↔ PS5 play together fine; there is <em>no</em> crossplay to PC or Xbox. Voice goes through a PSN party.</li>
+        <li><strong>The host</strong> must have Mohg and Starscourge Radahn dead and have touched the cocoon — you've done this.</li>
+        <li><strong>Your friend only needs to OWN the DLC to be summoned.</strong> They do <em>not</em> need to have beaten Mohg or Radahn in their own world to join yours. They only need those kills when it's their turn to host — see the Two-World Doctrine below.</li>
+      </ul>
+    </div>
+
+    <div class="cov-block">
+      <h3>The password</h3>
+      <p>Main menu → <span class="kbd u">Multiplayer</span> → set the same <strong>Group Password</strong> on both consoles. This bypasses all level and weapon matchmaking — any two characters can play together, with the stronger one's stats scaled down. One real caveat: <strong>weapon upgrade level is barely scaled</strong>, so keep your two weapons within a tier of each other or the visitor trivializes fights (fun once, hollow forever).</p>
+    </div>
+
+    <div class="cov-block">
+      <h3>The summoning loop</h3>
+      <ul>
+        <li>Guest: use <strong>Tarnished's Furled Finger</strong> to drop a gold sign at the boss door or grace — or <strong>Small Golden Effigy</strong> to send it to the region's summoning pools (the DLC is dense with them; nearly every remembrance boss has a pool at its door).</li>
+        <li>Host: use a <strong>Furlcalling Finger Remedy</strong> to see signs (craft from 2 Erdleaf Flowers — stock up), or stand near an Effigy of the Martyr to see pool signs for free.</li>
+        <li>Sessions end when the boss dies or anyone dies. Expect a 30–90 second re-summon between attempts — it's the rhythm of vanilla co-op; put the effigies to work and it stays painless.</li>
+      </ul>
+    </div>
+
+    <div class="cov-block">
+      <h3>The Blessing Rule — the single most important mechanic</h3>
+      <p><span class="chip chip-coop u">Co-op</span>A summoned phantom runs at the <strong>host's Scadutree Blessing level</strong> — their own collection is ignored while visiting. The host's blessing is the duo's power, full stop. So: <strong>the host farms fragments before bosses, always</strong> — and you both still collect them at home, because you'll be swapping who hosts. At Blessing 20 you deal roughly <strong>2× damage and take roughly half</strong> — in this DLC the blessing matters more than 50 character levels. (Revered Spirit Ash blessing works the same way and feeds the NPC allies you'll summon late-game.)</p>
+    </div>
+
+    <div class="cov-block">
+      <h3>Laws of the visited world</h3>
+      <ul>
+        <li><strong>No Torrent while a phantom is present</strong> — both of you walk. So don't co-op open-field travel: the host rides ahead solo, opens the grace or boss door, then summons. Clear cells: <em>ride → summon → clear → re-summon</em>.</li>
+        <li><strong>No Spirit Ashes</strong> while your friend is in-world. NPC gold-sign allies are the exception — they stack with a player phantom, which is exactly how the endgame fights are meant to be enjoyed.</li>
+        <li>Bosses gain <strong>+60% HP</strong> and +50% status resistance with one phantom. Two coordinated humans still come out well ahead.</li>
+        <li>An active phantom <strong>opens you to invasions</strong>. Keep the <strong>White Cipher Ring ON</strong> (auto-summons hunters to your aid), never use Taunter's Tongue, and remember it's 2-v-1 in your favor. In 2026 activity is modest — an occasional spice, not a siege.</li>
+        <li>The guest keeps their runes (~20–25% share), plus a Rune Arc and a Furlcalling Finger Remedy per boss win. Nothing else crosses over — no items, kills, graces, or quest flags.</li>
+      </ul>
+    </div>
+
+    <div class="cov-block">
+      <h3>The Two-World Doctrine</h3>
+      <p>Vanilla PS5 has no shared world (Seamless Co-op is a PC mod). The honest way for <em>both</em> of you to fully play the DLC:</p>
+      <ul>
+        <li><strong>Alternate hosting in session blocks.</strong> You host tonight; your friend hosts the next session and replays the same stretch in their world with you as phantom. Every boss falls twice — once per world. This is what long-running duos consistently recommend over re-running each fight back-to-back, which burns people out.</li>
+        <li><strong>Keep the worlds symmetric:</strong> same phase of this route, similar weapon upgrade, similar blessing, and — crucial — <strong>the same quest answers</strong> (this guide's choices) in both worlds, or your endgame NPC fights will differ.</li>
+        <li><strong>Never kill a boss solo in a world you mean to duo it in.</strong> A dead area boss = no more summoning there, permanently. Scout solo, fight together.</li>
+        <li>The checklists below carry <strong>two pips per item</strong>: <span class="dot dot-a" style="display:inline-block;width:9px;height:9px;border-radius:50%"></span> gold = your world, <span class="dot dot-b" style="display:inline-block;width:9px;height:9px;border-radius:50%"></span> blue = your friend's. The bar up top converts pips into each world's Scadutree and Revered blessing levels automatically.</li>
+        <li><strong>Live sharing:</strong> press <em>«Start live sync»</em> in the top bar and agree on a passphrase — enter the same one on both phones and you're in one shared room: a pip either of you ticks appears on the other's screen within seconds. Anyone holding both the link and the passphrase can edit, so treat the pair like a house key. The live page: <a href="https://lewirock.github.io/erdtree-duo-tracker/">lewirock.github.io/erdtree-duo-tracker</a> — that's the copy to share and bookmark; on the claude.ai copy sync is blocked by design.</li>
+      </ul>
+      <p><em>If your friend hasn't beaten Mohg/Radahn in their own world yet:</em> before their first hosting block, spend an evening as <em>their</em> phantom clearing Radahn's festival and Mohgwyn Palace. Two of you will flatten both, and then both worlds can enter the Shadow.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART I½ ============ -->
+<section class="part" id="blessings">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part I · Interlude</p>
+    <h2>The Two Blessings</h2>
+    <p>The DLC's real leveling system — two separate currencies feeding two separate powers. They never mix.</p>
+  </div>
+
+  <div class="bless-grid">
+    <div class="bless-card">
+      <h3>Scadutree Blessing</h3>
+      <p class="feeds u">Fed by Scadutree Fragments · 50 in the land · 20 levels</p>
+      <ul>
+        <li>Raises <strong>your own</strong> damage dealt and cuts damage taken — everywhere in the Land of Shadow, and only there.</li>
+        <li>Spend at any Site of Grace: <strong>«Shadow Realm Blessing»</strong>, first line. Costs: 1 fragment for level 1, then 2 each through level 9, then 3 each to 20.</li>
+        <li>Level 20 ≈ <strong>2.05× damage dealt, roughly half taken</strong>. The curve is front-loaded — levels 1–12 carry most of the power, which is why the route's mid-game targets sit at 12–15.</li>
+        <li>Permanent for this character. Dying never lowers it; it resets only in NG+.</li>
+      </ul>
+    </div>
+    <div class="bless-card">
+      <h3>Revered Spirit Ash Blessing</h3>
+      <p class="feeds u">Fed by Revered Spirit Ash pickups · 25 in the land · 10 levels</p>
+      <ul>
+        <li>A <strong>different item</strong> — fragments never feed this one, and this one never touches your own stats.</li>
+        <li>Raises attack and defense of <strong>everyone who fights beside you</strong>: Spirit Ash summons, <strong>Torrent</strong>, and — since patch 1.13 — the <strong>NPC gold-sign allies</strong> (Hornsent at Messmer, Igon at Bayle, Ansbach and Thiollier at the finale).</li>
+        <li>Same grace menu, second line. Costs: 2 ashes per level through 5, then 3 each to 10.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="beat coop">
+    <p><span class="chip chip-coop u">In your duo</span>While you play together, the <strong>host's</strong> two blessing levels are the ones that exist — a phantom's own collection is ignored until they host. And since Spirit Ashes are locked while a phantom is in-world, Revered pays out in exactly three places: <strong>Torrent's toughness</strong> while the host rides between summons, the <strong>parallel-solo stretches</strong> (Abyssal Woods), and <strong>every NPC ally in the endgame</strong> — all scaling off the host's level.</p>
+  </div>
+  <div class="beat">
+    <p><span class="chip chip-quest u">The only rule</span><strong>Spend on sight.</strong> Both items have exactly one use and no other purpose — there is no reason ever to hoard them. Sit at the grace, spend everything, ride on. Before a boss night, the phase header tells the host the target; the top bar tells each of you where your world stands.</p>
+  </div>
+</section>
+
+<!-- ============ PART II ============ -->
+<section class="part" id="seals">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part II</p>
+    <h2>The Four Seals</h2>
+    <p>«Somewhere, a great rune has broken…» — the world-state gates that advance every NPC at once. Nothing else in the DLC locks content; these four do. The route crosses each one deliberately, never by accident.</p>
+  </div>
+
+  <div class="seal">
+    <div class="seal-head"><span class="chip chip-lock u">Seal I</span><h3>The Broken Charm</h3></div>
+    <p class="trigger">Trigger: mere <strong>proximity</strong> — walking near Shadow Keep's main entrance, <em>or</em> crossing the bridge east of Bonny Village. Not a boss, not a grace, not a rest. You can trip it on horseback without noticing.</p>
+    <h5 class="u">Lost forever when it fires</h5>
+    <ul>
+      <li>Leda's gold sign at <strong>Rellana</strong> and Freyja's at the <strong>Dancing Lion</strong>.</li>
+      <li>Ansbach's musings at Miquella's Crosses, and a round of early camp dialogue.</li>
+    </ul>
+    <h5 class="u">Unlocked when it fires</h5>
+    <ul><li>Moore's question, Leda's suspicion dialogue, Thiollier's St. Trina arc, and the <strong>seal deep in the Stone Coffin Fissure disperses</strong> — St. Trina is literally unreachable until this gate falls. The route breaks it on purpose in Phase 5.</li></ul>
+  </div>
+
+  <div class="seal">
+    <div class="seal-head"><span class="chip chip-lock u">Seal II</span><h3>Messmer's Door</h3></div>
+    <p class="trigger">Two tripwires in one room: <strong>stepping through the fog</strong> at the Dark Chamber, and <strong>the kill itself</strong>.</p>
+    <ul>
+      <li>The instant you first enter the fog, the pending <strong>Leda-vs-Hornsent</strong> battlement signs are erased. That fight must be resolved (or deliberately skipped) first.</li>
+      <li><strong>Hornsent Grandam</strong> in Belurat is locked out entirely if you never spoke to her before Messmer dies.</li>
+      <li>Win <strong>with Hornsent summoned</strong> and talk to him after — that's what sends him to his proper final scene instead of the endgame gank.</li>
+      <li>Jolán's gold sign at this door exists only if Ymir's entire chain is already done (optional).</li>
+    </ul>
+  </div>
+
+  <div class="seal">
+    <div class="seal-head"><span class="chip chip-lock u">Seal III</span><h3>The Burning of the Sealing Tree</h3></div>
+    <p class="trigger">Trigger: using Messmer's Kindling past the Church of the Bud, after Romina. <strong>THE point of no return.</strong> Every follower NPC leaves the overworld for good.</p>
+    <h5 class="u">Must be finished before burning</h5>
+    <ul>
+      <li>Both Leda fights resolved; Ansbach's full letter-and-scroll chain; Freyja's letter delivered; Hornsent's staircase duel; Thiollier through his Garden invasion; Dane's duel; Moore answered.</li>
+    </ul>
+    <h5 class="u">Safe — survives the burn</h5>
+    <ul><li>Ymir/Jolán, Igon &amp; the Dragon Priestess, Queelign, Grandam's soup, St. Trina's grove, and all exploration.</li></ul>
+  </div>
+
+  <div class="seal">
+    <div class="seal-head"><span class="chip chip-lock u">Seal IV</span><h3>The Promised Consort</h3></div>
+    <p class="trigger">Trigger: Radahn's death. The follower story ends; the world stays open.</p>
+    <ul>
+      <li>Before the fog: Thiollier's post-burn «AH-HA» step, the Leda gank with Ansbach + Thiollier summoned, and Ansbach's staircase dialogue.</li>
+      <li>After: quest gear spawns at the arena entrance, St. Trina is found dead (loot her Blossom), and <strong>no NG+ is forced</strong> — post-game cleanup is safe and generous.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ ATLAS ============ -->
+<section class="part" id="worldmap">
+  <div class="part-head">
+    <p class="part-eyebrow u">The Atlas</p>
+    <h2>Map of the Land of Shadow</h2>
+    <p>The whole campaign at one glance — regions, markers, and the route thread. Tap a numbered disc to jump to that phase's checklist.</p>
+  </div>
+
+  <div class="mapwrap">
+    <svg id="lsmap" viewBox="0 0 940 680" role="img" aria-label="Schematic map of the Land of Shadow showing the fourteen route phases, fragment counts, Miquella's Crosses, and remembrance bosses per region">
+      <!-- route thread -->
+      <polyline class="routeline" points="228,532 163,432 338,372 440,296 420,248 238,594 415,170 508,84 660,426 675,315 268,203 170,86 645,566 116,288"/>
+
+      <!-- regions -->
+      <ellipse class="rgn major" cx="170" cy="120" rx="100" ry="52"/>
+      <text class="rgn-label" x="170" y="112">Ancient Ruins of Rauh</text>
+      <text class="cnt" x="170" y="128">✦3 ✝1 <tspan class="boss">●</tspan></text>
+      <polygon class="subdot" points="232,68 226,80 238,80"/>
+      <text class="sub" x="232" y="60">Sealing Tree · the Bud</text>
+
+      <ellipse class="rgn major" cx="560" cy="104" rx="80" ry="40"/>
+      <text class="rgn-label" x="560" y="98">Scaduview</text>
+      <text class="cnt" x="560" y="114">✦6 ✝1 <tspan class="boss">●●</tspan></text>
+      <ellipse class="rgn" cx="695" cy="86" rx="62" ry="30"/>
+      <text class="sub" x="695" y="82">Hinterland</text>
+      <text class="sub" x="695" y="94">Golden Braid</text>
+      <circle class="subdot" cx="632" cy="152" r="3"/>
+      <text class="sub" x="632" y="166">Scadutree Base</text>
+
+      <ellipse class="rgn" cx="268" cy="235" rx="82" ry="46"/>
+      <text class="rgn-label" x="268" y="229">Rauh Base</text>
+      <text class="cnt" x="268" y="245">✦2 · Temple Town</text>
+
+      <rect class="rgn major" x="352" y="162" width="126" height="74" rx="12"/>
+      <text class="rgn-label" x="415" y="192">Shadow Keep</text>
+      <text class="cnt" x="415" y="208">✦6 ✝1 <tspan class="boss">●</tspan></text>
+      <ellipse class="rgn" cx="520" cy="170" rx="50" ry="24"/>
+      <text class="sub" x="520" y="174">Church District</text>
+
+      <ellipse class="rgn" cx="512" cy="252" rx="54" ry="24"/>
+      <text class="sub" x="512" y="250">Recluses' River ✦3</text>
+      <ellipse class="rgn" cx="560" cy="298" rx="44" ry="20"/>
+      <text class="sub" x="560" y="302">Darklight Catacombs</text>
+
+      <ellipse class="rgn major" cx="455" cy="335" rx="128" ry="62"/>
+      <text class="rgn-label" x="455" y="318">Scadu Altus</text>
+      <text class="cnt" x="455" y="334">✦8 ✝2</text>
+      <circle class="subdot" cx="395" cy="300" r="3"/>
+      <text class="sub" x="395" y="292">Highroad Cross</text>
+      <circle class="subdot" cx="530" cy="325" r="3"/>
+      <text class="sub" x="530" y="317">Bonny Village</text>
+      <circle class="subdot" cx="445" cy="352" r="3"/>
+      <text class="sub" x="445" y="366">Moorth Ruins</text>
+      <circle class="subdot" cx="472" cy="380" r="3"/>
+      <text class="sub" x="472" y="394">Fort of Reprimand</text>
+
+      <ellipse class="rgn" cx="675" cy="345" rx="70" ry="36"/>
+      <text class="rgn-label" x="675" y="341">Manus Metyr <tspan class="boss">●</tspan></text>
+      <text class="cnt" x="675" y="357">Ymir's cathedral · Miyr below</text>
+
+      <ellipse class="rgn major" cx="660" cy="472" rx="98" ry="55"/>
+      <text class="rgn-label" x="660" y="464">Abyssal Woods</text>
+      <text class="cnt" x="660" y="480">✦3 · walk only</text>
+      <circle class="subdot" cx="724" cy="512" r="3"/>
+      <text class="sub" x="724" y="526">Midra's Manse <tspan class="boss">●</tspan></text>
+
+      <polygon class="rgn major" points="116,268 104,300 128,300"/>
+      <rect class="rgn major" x="92" y="300" width="48" height="88" rx="10"/>
+      <text class="rgn-label" x="116" y="404">Enir-Ilim</text>
+      <text class="cnt" x="116" y="418">✦4 ✝1 <tspan class="boss">●</tspan></text>
+
+      <ellipse class="rgn" cx="150" cy="460" rx="64" ry="34"/>
+      <text class="rgn-label" x="150" y="456">Belurat</text>
+      <text class="cnt" x="150" y="472">✦1 ✝1 <tspan class="boss">●</tspan></text>
+
+      <ellipse class="rgn" cx="338" cy="398" rx="54" ry="26"/>
+      <text class="rgn-label" x="338" y="394">Castle Ensis</text>
+      <text class="cnt" x="338" y="410">✦1 ✝1 <tspan class="boss">●</tspan></text>
+
+      <ellipse class="rgn major" cx="285" cy="498" rx="128" ry="64"/>
+      <text class="rgn-label" x="285" y="486">Gravesite Plain</text>
+      <text class="cnt" x="285" y="502">✦8 ✝3</text>
+      <text class="start-star" x="252" y="482" font-size="15" text-anchor="middle">★</text>
+      <text class="sub" x="252" y="466">You are here</text>
+      <circle class="subdot" cx="205" cy="472" r="3"/>
+      <text class="sub" x="199" y="522">Main Gate Cross</text>
+      <circle class="subdot" cx="340" cy="532" r="3"/>
+      <text class="sub" x="340" y="546">Pillar Path</text>
+
+      <ellipse class="rgn" cx="305" cy="612" rx="94" ry="34"/>
+      <text class="rgn-label" x="305" y="608">Cerulean Coast</text>
+      <text class="cnt" x="305" y="624">✦2 ✝1</text>
+      <circle class="subdot" cx="398" cy="588" r="3"/>
+      <text class="sub" x="398" y="580">Fingers of Rhia</text>
+
+      <ellipse class="rgn" cx="345" cy="658" rx="58" ry="18"/>
+      <text class="sub" x="345" y="662">Stone Coffin Fissure ✦1 ✝1 <tspan class="boss">●</tspan></text>
+
+      <ellipse class="rgn" cx="470" cy="622" rx="64" ry="28"/>
+      <text class="sub" x="470" y="626">Charo's Hidden Grave ✦1</text>
+
+      <ellipse class="rgn" cx="548" cy="568" rx="52" ry="24"/>
+      <text class="sub" x="548" y="572">Dragon's Pit ✦1</text>
+
+      <ellipse class="rgn" cx="645" cy="600" rx="80" ry="40"/>
+      <text class="rgn-label" x="645" y="596">Jagged Peak</text>
+      <text class="cnt" x="645" y="612"><tspan class="boss">●</tspan> Bayle</text>
+      <circle class="subdot" cx="700" cy="632" r="3"/>
+      <text class="sub" x="700" y="646">Grand Altar</text>
+
+      <!-- phase medallions -->
+      <a href="#phase-1" aria-label="Phase 1, Gravesite Plain"><circle class="med-c" cx="228" cy="532" r="12"/><text class="med-t" x="228" y="536">1</text></a>
+      <a href="#phase-2" aria-label="Phase 2, Belurat"><circle class="med-c" cx="163" cy="432" r="12"/><text class="med-t" x="163" y="436">2</text></a>
+      <a href="#phase-3" aria-label="Phase 3, Castle Ensis"><circle class="med-c" cx="338" cy="372" r="12"/><text class="med-t" x="338" y="376">3</text></a>
+      <a href="#phase-4" aria-label="Phase 4, Scadu Altus"><circle class="med-c" cx="440" cy="296" r="12"/><text class="med-t" x="440" y="300">4</text></a>
+      <a href="#phase-5" aria-label="Phase 5, breaking the charm at Shadow Keep's gate"><circle class="med-c seal" cx="420" cy="248" r="12"/><text class="med-t" x="420" y="252">5</text></a>
+      <text class="sub" x="452" y="252">Seal I</text>
+      <a href="#phase-6" aria-label="Phase 6, the southern loop"><circle class="med-c" cx="238" cy="594" r="12"/><text class="med-t" x="238" y="598">6</text></a>
+      <a href="#phase-7" aria-label="Phase 7, Shadow Keep and Messmer"><circle class="med-c" cx="415" cy="170" r="12"/><text class="med-t" x="415" y="174">7</text></a>
+      <a href="#phase-8" aria-label="Phase 8, Scaduview and Hinterland"><circle class="med-c" cx="508" cy="84" r="12"/><text class="med-t" x="508" y="88">8</text></a>
+      <a href="#phase-9" aria-label="Phase 9, the Abyss"><circle class="med-c" cx="660" cy="426" r="12"/><text class="med-t" x="660" y="430">9</text></a>
+      <a href="#phase-10" aria-label="Phase 10, Metyr and Ymir"><circle class="med-c" cx="675" cy="315" r="12"/><text class="med-t" x="675" y="319">10</text></a>
+      <a href="#phase-11" aria-label="Phase 11, Rauh Base"><circle class="med-c" cx="268" cy="203" r="12"/><text class="med-t" x="268" y="207">11</text></a>
+      <a href="#phase-12" aria-label="Phase 12, Ancient Ruins of Rauh and Romina"><circle class="med-c" cx="170" cy="86" r="12"/><text class="med-t" x="170" y="90">12</text></a>
+      <a href="#phase-13" aria-label="Phase 13, Jagged Peak and Bayle"><circle class="med-c" cx="645" cy="566" r="12"/><text class="med-t" x="645" y="570">13</text></a>
+      <a href="#phase-14" aria-label="Phase 14, Enir-Ilim and Radahn"><circle class="med-c seal" cx="116" cy="288" r="12"/><text class="med-t" x="116" y="292">14</text></a>
+    </svg>
+  </div>
+
+  <p class="map-legend">✦ Scadutree Fragments in that region · ✝ Miquella's Cross · <span class="boss">●</span> remembrance boss · numbered discs = route phases (tap to jump; ember rings mark the two seal crossings) · the dashed thread is your path — the long crossings are teleports, not rides. North is up; shapes are schematic, not to scale.</p>
+  <p class="map-legend">Need pixel-exact pins while hunting? Open <a href="https://eip.gg/elden-ring/shadow-of-the-erdtree/interactive-map/" rel="noopener">EIP Gaming's interactive map</a> or the <a href="https://eldenring.wiki.fextralife.com/Interactive+Map+Shadow+of+the+Erdtree" rel="noopener">Fextralife map</a> alongside this page — every phase's text carries the same locations in words.</p>
+</section>
+
+<!-- ============ PART III ============ -->
+<section class="part" id="route">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part III</p>
+    <h2>The Route</h2>
+    <p>Fourteen phases, ordered by the Scadutree curve and the quest gates. Gold pip = your world, blue pip = your friend's. The blessing chip on each phase is where the <em>host</em> should be when the phase ends.</p>
+  </div>
+
+  <!-- PHASE 1 -->
+  <article class="phase" id="phase-1">
+    <div class="phase-head"><span class="ph-num u">1</span><h3>Gravesite Plain — the grand sweep</h3><span class="ph-bless u">Blessing on exit ≈ <b>4</b></span></div>
+    <p class="grace-note">Graces: Gravesite Plain · Three-Path Cross · Main Gate Cross · Pillar Path Cross · Ellac Greatbridge</p>
+
+    <h4 class="u">First: the round of hands</h4>
+    <p>Before any more fighting, ride the main road and meet everyone. These conversations plant every questline in the DLC:</p>
+    <ul>
+      <li class="ck" data-id="q-npc-round">Talk to <strong>Freyja</strong> (by the fire) and <strong>Hornsent</strong> (take the Cross Map talk) at Three-Path Cross; <strong>Ansbach</strong> at Main Gate Cross; <strong>Moore</strong> at his camp on the road up to Belurat's gate; <strong>Thiollier</strong> at Pillar Path Cross. Leda you'll meet through her notes and her gold sign for now.</li>
+      <li class="ck" data-id="q-syrup"><span class="chip chip-quest u">Quest</span>Ask Moore about the brood until he hands over <strong>Black Syrup</strong> → give it to Thiollier → receive <strong>Thiollier's Concoction</strong>. <span class="where">Do this now — the trade closes forever once Thiollier leaves for St. Trina.</span></li>
+      <li class="ck" data-id="q-cookbooks">Start collecting the <strong>six Forager Brood Cookbooks</strong> as you explore (one, near the Church of the Crusade later, needs a Warming Stone placed by the cold brood).</li>
+    </ul>
+    <div class="beat warn">
+      <p><span class="chip chip-lock u">Standing law</span><strong>Never strike the little rot pests (forager brood) anywhere in the DLC.</strong> Kill two and Moore hunts you down — shop and questline gone. Watch stray AoEs near them.</p>
+    </div>
+
+    <h4 class="u">Collect — fragments</h4>
+    <ul>
+      <li class="ck" data-id="f01">Three-Path Cross, at Miquella's Cross <span class="where">— you already carry this one.</span></li>
+      <li class="ck" data-id="f02">Church of Consolation: on the altar <span class="where">(south-east road)</span></li>
+      <li class="ck" data-id="f03">Church of Consolation: second pickup by the Marika statue in the grounds</li>
+      <li class="ck" data-id="f04">North-east of Scorched Ruins: kill the glowing pot-carrier Shadow</li>
+      <li class="ck" data-id="f05">Main Gate Cross, at Miquella's Cross</li>
+      <li class="ck" data-id="f06">Castle Front camp: kneeling statue among Messmer's soldiers, before Castle Ensis</li>
+      <li class="ck" data-id="f07">Cliffroad graveyard west of Prospect Town: another pot-carrier Shadow</li>
+      <li class="ck" data-id="f08">Pillar Path Cross, at Miquella's Cross</li>
+    </ul>
+
+    <h4 class="u">Clear — dungeons and field</h4>
+    <ul>
+      <li class="ck" data-id="nb-blackgaol">Western Nameless Mausoleum — <strong>Blackgaol Knight</strong> <span class="chip chip-done u" style="margin-left:6px">Done</span></li>
+      <li class="ck" data-id="nb-onze">Belurat Gaol (west) — <strong>Demi-Human Swordmaster Onze</strong></li>
+      <li class="ck" data-id="nb-bloodfiend">Rivermouth Cave — <strong>Chief Bloodfiend</strong></li>
+      <li class="ck" data-id="nb-garrew">Fog Rift Fort — <strong>Black Knight Garrew</strong> <span class="where">(Arrow's Soaring Sting talisman on the roof)</span></li>
+      <li class="ck" data-id="nb-dkfog">Fog Rift Catacombs — <strong>Death Knight</strong> <span class="where">(drops Crimson Amber Medallion +3)</span></li>
+      <li class="ck" data-id="nb-ghostgrave">Ghostflame Dragon in the southern lake</li>
+    </ul>
+
+    <h4 class="u">Worth the detour</h4>
+    <ul class="plain">
+      <li><strong>Backhand Blades</strong> — corpse north-east of Scorched Ruins (its Blind Spot skill is one of the best dex tools in the DLC).</li>
+      <li><strong>Outer God Heirloom</strong> — Prospect Town rooftop chest; <strong>Blessed Blue Dew Talisman</strong> — Church of Benediction, south-west plateau.</li>
+      <li>Ride east over Ellac Greatbridge once: meet <strong>Igon</strong> screaming on the roadside near the Dragon's Pit entrance and exhaust his dialogue — that's all he needs for now.</li>
+    </ul>
+
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Gravesite Plain has seven summoning pools. Treat each dungeon and field boss as one summon-cell: host rides there solo, friend drops the sign via Small Golden Effigy, clear it together, re-summon at the next cell. Whoever isn't hosting tonight mirrors the list in their world next session.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 2 -->
+  <article class="phase" id="phase-2">
+    <div class="phase-head"><span class="ph-num u">2</span><h3>Belurat, Tower Settlement</h3><span class="ph-bless u">Blessing on exit ≈ <b>5</b></span></div>
+    <p class="grace-note">Graces: Belurat Tower Settlement · Small Private Altar · Theatre of the Divine Beast</p>
+    <p>The first legacy dungeon, straight up from Main Gate Cross. Watertight and short — perfect first duo dungeon.</p>
+    <ul>
+      <li class="ck" data-id="q-grandam1"><span class="chip chip-quest u">Quest</span>Find <strong>Hornsent Grandam</strong> in her side room and talk — <span class="where">she is locked out of the game forever if Messmer dies before you've met her.</span></li>
+      <li class="ck" data-id="f09">Fragment: Miquella's Cross in the hidden room past the spider-scorpion staircase (hop the rubble)</li>
+      <li class="ck" data-id="nb-queelignA"><strong>Fire Knight Queelign</strong> invades by the fountain courtyard (from Small Private Altar grace) — beat him for the <strong>Crusade Insignia</strong></li>
+      <li class="ck" data-id="b-lion"><strong>Divine Beast Dancing Lion</strong> — rooftop arena</li>
+      <li class="ck" data-id="q-freyja-lion"><span class="chip chip-quest u">Quest</span>Summon <strong>Freyja's gold sign</strong> for the Lion — <span class="where">now or never; her sign dies at Seal I. NPC + your friend can fight side by side.</span></li>
+      <li class="ck" data-id="q-stew"><span class="chip chip-quest u">Quest</span>After the Lion: take Grandam's <strong>Scorpion Stew</strong> → hand it to <strong>Hornsent at Three-Path Cross</strong> → 3 Furnace Visages.</li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>The Lion's storm phase punishes tunnel vision — one of you holds aggro at its head, the other stays on the hind leg. With +60% HP it's a proper dance; blessing 4–5 keeps the math friendly.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 3 -->
+  <article class="phase" id="phase-3">
+    <div class="phase-head"><span class="ph-num u">3</span><h3>Castle Ensis</h3><span class="ph-bless u">Blessing on exit ≈ <b>5</b></span></div>
+    <p class="grace-note">Graces: Castle Ensis Checkpoint · Castle-Lord's Chamber</p>
+    <ul>
+      <li class="ck" data-id="f10">Fragment: Miquella's Cross at Castle Ensis Checkpoint</li>
+      <li class="ck" data-id="nb-moonrithyll"><strong>Moonrithyll, Carian Knight</strong> — mid-castle duel <span class="where">(Rellana's Cameo on the altar behind her)</span></li>
+      <li class="ck" data-id="b-rellana"><strong>Rellana, Twin Moon Knight</strong></li>
+      <li class="ck" data-id="q-leda-rellana"><span class="chip chip-quest u">Quest</span>Summon <strong>Leda's gold sign</strong> for Rellana — <span class="where">now or never; her sign dies at Seal I.</span></li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Milady</strong> waits in a chest in the tower west of the Troll Knight — the light greatsword half the community mains.</li>
+      <li><strong>Spelldrake Talisman +3</strong> in the gatehouse past Rellana.</li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Rellana is the first real duo exam: her twin-blade strings track one player fully, so the free player gets clean punish windows — swap aggro on every combo end. Host at blessing 5+, and don't feel shame about 6–8; she's tuned like a main-game endboss.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 4 -->
+  <article class="phase" id="phase-4">
+    <div class="phase-head"><span class="ph-num u">4</span><h3>Scadu Altus — the core, carefully</h3><span class="ph-bless u">Blessing on exit ≈ <b>9</b></span></div>
+    <p class="grace-note">Graces: Highroad Cross · Moorth Ruins · Bonny Village · Fort of Reprimand · Cathedral of Manus Metyr</p>
+
+    <div class="beat warn">
+      <p><span class="chip chip-lock u">Tripwires live</span>Seal I fires on <strong>proximity</strong>. Until Phase 5 says otherwise: <strong>do not approach Shadow Keep's main gate</strong> (grab the highroad camp fragment and turn straight back), and <strong>do not cross the bridge east of Bonny Village</strong> toward the Church District. Everything else here is safe.</p>
+    </div>
+
+    <h4 class="u">Move</h4>
+    <p>Exit Castle Ensis onto the plateau, grab the <strong>Scadu Altus map fragment</strong> from the stele on the highway, and make Highroad Cross home base. Leda and Hornsent have moved here — talk to both, and take the <strong>«May the Best Win» gesture + Monk's Missive</strong> lying at the grace.</p>
+    <ul>
+      <li class="ck" data-id="m2">Map: Scadu Altus stele, north of Highroad Cross</li>
+      <li class="ck" data-id="q-dane"><span class="chip chip-quest u">Quest</span>At Moorth Ruins, perform <strong>May the Best Win</strong> before the silent monk <strong>Dryleaf Dane</strong> → honorable fist-duel (no summons, host fights it) → <strong>Dryleaf Arts + Dane's Hat</strong>. <span class="where">Deadline: before Seal III.</span></li>
+      <li class="ck" data-id="q-ymir1"><span class="chip chip-quest u">Quest</span>First visit to <strong>Cathedral of Manus Metyr</strong> (east): meet <strong>Count Ymir</strong>, take the <strong>Hole-Laden Necklace + Ruins Map</strong>, and greet <strong>Jolán</strong> on her pillar. The bell itself waits for Phase 6.</li>
+      <li class="ck" data-id="q-omother-get"><span class="chip chip-quest u">Quest</span>Bonny Village, north side by the cliff-edge tree <em>before the second bridge</em>: learn the <strong>«O Mother» gesture</strong> from the kneeling corpse. <span class="where">Not missable, but the whole Hinterland hangs on it — get it now.</span></li>
+    </ul>
+
+    <h4 class="u">Collect — fragments</h4>
+    <ul>
+      <li class="ck" data-id="f11">Highroad Cross, at Miquella's Cross</li>
+      <li class="ck" data-id="f12">Messmer army camp on the highroad toward Shadow Keep: kneeling statue — <span class="where">grab it and turn back; the keep's gate is a tripwire</span></li>
+      <li class="ck" data-id="f13">Church of the Crusade: on the altar</li>
+      <li class="ck" data-id="f14">Church of the Crusade: second pickup between the pews</li>
+      <li class="ck" data-id="f15">Camp west of Moorth Ruins: statue base</li>
+      <li class="ck" data-id="f16">Moorth Ruins, at Miquella's Cross</li>
+      <li class="ck" data-id="f17">North of Moorth Ruins: Marika statue by the pond and cave mouth</li>
+      <li class="ck" data-id="f18">South-east of Moorth Ruins by the great fissure: pot-carrier Shadow</li>
+    </ul>
+
+    <h4 class="u">Clear</h4>
+    <ul>
+      <li class="ck" data-id="nb-queelignB"><strong>Queelign's second invasion</strong> at the Church of the Crusade (approach the headless Marika statue) — <span class="where">second defeat yields the Prayer Room Key</span></li>
+      <li class="ck" data-id="nb-edredd">Fort of Reprimand — <strong>Black Knight Edredd</strong> <span class="where">(Flamedrake Talisman +3 in the chest)</span></li>
+      <li class="ck" data-id="nb-omenkiller">Fort of Reprimand, underground mass grave — <strong>Omenkiller</strong> → <strong>Iris of Occultation</strong> (hold it; you'll spend it in Phase 10)</li>
+      <li class="ck" data-id="nb-ralva"><strong>Ralva the Great Red Bear</strong> — pond north of Moorth Ruins</li>
+      <li class="ck" data-id="nb-redbear">Northern Nameless Mausoleum — <strong>Red Bear</strong> duel</li>
+      <li class="ck" data-id="nb-rakshasa">Eastern Nameless Mausoleum — <strong>Rakshasa</strong> <span class="where">(her Great Katana + set)</span></li>
+      <li class="ck" data-id="nb-labirith">Bonny Gaol — <strong>Curseblade Labirith</strong></li>
+      <li class="ck" data-id="nb-ghostmoorth">Ghostflame Dragon south of Moorth Ruins</li>
+      <li class="ck" data-id="nb-starfall">Ruined Forge of Starfall Past — <span class="where">Ancient Meteoric Ore Greatsword at the top</span></li>
+    </ul>
+    <ul class="plain">
+      <li>Via Castle Watering Hole: <strong>Ruins of Unte</strong> (Revered Spirit Ash by the south-east wall) and your first <strong>Furnace Golem</strong> — hit the legs, or drop a Hefty Furnace Pot into the basket from above.</li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Nine summoning pools in Scadu Altus — the densest region in the DLC. The mausoleums and gaol are ideal one-summon cells. Invasion odds are highest in this region's corridors; keep the White Cipher Ring on.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 5 -->
+  <article class="phase" id="phase-5">
+    <div class="phase-head"><span class="ph-num u">5</span><h3>Break the charm — on purpose</h3><span class="ph-bless u">Blessing holds at <b>9</b></span></div>
+    <p class="grace-note">«Somewhere, a great rune has broken. And so too has a powerful charm.»</p>
+    <p>Seal I has to fall eventually — St. Trina, Moore's answer, and Leda's suspicion all wait behind it. So you cross it <em>deliberately</em>, with the pre-flight list clean, instead of tripping it mid-gallop.</p>
+
+    <div class="beat">
+      <p><span class="chip chip-quest u">Pre-flight — all of these first</span></p>
+      <ol>
+        <li>Everyone talked to (Phase 1 round done, Leda and Hornsent re-talked at Highroad Cross).</li>
+        <li>Black Syrup → Thiollier's Concoction secured.</li>
+        <li>Freyja summoned at the Lion, Leda summoned at Rellana (their signs die now).</li>
+        <li>Grandam met; Scorpion Stew delivered to Hornsent.</li>
+        <li>Two or more Miquella's Crosses found, then Ansbach re-talked at Main Gate Cross for his musings (they die now too).</li>
+      </ol>
+    </div>
+
+    <ul>
+      <li class="ck" data-id="q-break"><span class="chip chip-lock u">Seal I</span>Ride up the highroad toward <strong>Shadow Keep's main gate</strong> until the message fires: <em>a great rune has broken</em>. Turn around — you're not entering the keep yet.</li>
+      <li class="ck" data-id="q-moore-answer"><span class="chip chip-quest u">Quest</span>Moore now asks what to do with his sadness. Answer <strong>«I don't know.»</strong> — he stays at his camp with his shop for the whole run. <span class="where">(«Put it behind you» sends him away to die in the endgame gank; «remain sad» kills him within a day. The only cost of «I don't know» is his gear this playthrough.)</span></li>
+      <li class="ck" data-id="q-leda-susp"><span class="chip chip-quest u">Quest</span>Leda at Highroad Cross voices her suspicion. Answer anything — <span class="where">she always settles on Hornsent; the choice only flavors it.</span></li>
+      <li class="ck" data-id="q-trina-hint">Thiollier now speaks openly of St. Trina. Freyja has moved to the Storehouse's seventh floor, Ansbach to its first — you'll visit both in Phase 7.</li>
+    </ul>
+  </article>
+
+  <!-- PHASE 6 -->
+  <article class="phase" id="phase-6">
+    <div class="phase-head"><span class="ph-num u">6</span><h3>The southern loop — coast, coffin, pit</h3><span class="ph-bless u">Blessing on exit ≈ <b>11</b></span></div>
+    <p class="grace-note">Graces: Cerulean Coast · Finger Ruins of Rhia · Stone Coffin Fissure · Charo's Hidden Grave · Dragon's Pit</p>
+
+    <h4 class="u">Move</h4>
+    <p>Ride the Ellac River south (grab the Revered Spirit Ash in <strong>Ellac River Cave</strong> on the way). The blue fields of the <strong>Cerulean Coast</strong> open below; the <strong>Southern Shore map stele</strong> sits on the sloping coast path.</p>
+    <ul>
+      <li class="ck" data-id="m3">Map: Southern Shore stele, coast path south of the Cerulean Coast grace</li>
+      <li class="ck" data-id="f37">Cerulean Coast, at Miquella's Cross</li>
+      <li class="ck" data-id="f38">Glowworm cave north-east of Cerulean Coast West grace: corpse inside (past <strong>Marigga</strong>)</li>
+      <li class="ck" data-id="nb-marigga"><strong>Demi-Human Queen Marigga</strong> — that same cave <span class="where">(Star-Lined Sword)</span></li>
+      <li class="ck" data-id="nb-ranah">Southern Nameless Mausoleum — <strong>Dancer of Ranah</strong></li>
+      <li class="ck" data-id="nb-ghostcoast">Ghostflame Dragon on the coast</li>
+      <li class="ck" data-id="q-ymir-rhia"><span class="chip chip-quest u">Quest</span><strong>Finger Ruins of Rhia</strong> (east along the coast): ring the bell → then warp back to <strong>Ymir</strong> for the Crimson Seed +1, the <strong>second map, and Beloved Stardust</strong>. <span class="where">Phase 8 needs that second map in hand.</span></li>
+    </ul>
+
+    <h4 class="u">The Stone Coffin Fissure — St. Trina</h4>
+    <p>The great crater south of the coast. The inner seal dispersed when the rune broke — that's why we waited.</p>
+    <ul>
+      <li class="ck" data-id="f39">Fragment: Miquella's Cross at the Fissure Cross, on the descent</li>
+      <li class="ck" data-id="b-putrescent"><strong>Putrescent Knight</strong> — ghostflame cavalry at the fissure's floor <span class="where">(blessing 7–9 is the community line; you're past it)</span></li>
+      <li class="ck" data-id="q-trina-tell"><span class="chip chip-quest u">Quest</span>Ride the stone coffin beyond the boss down to the <strong>Garden of Deep Purple</strong> and find <strong>St. Trina</strong>. Then tell <strong>Thiollier</strong> where she is. <span class="where">He abandons Pillar Path Cross the moment you do — his shop goes with him (the syrup trade is long since done, so nothing is lost).</span></li>
+      <li class="ck" data-id="q-nectar"><span class="chip chip-quest u">Quest</span>Drink <strong>St. Trina's nectar four times</strong> — yes, it kills you each time; runes are safely retrieved at her roots. Hear her plea, then relay her words to Thiollier <em>twice</em>.</li>
+      <li class="ck" data-id="q-thiollier-inv"><span class="chip chip-quest u">Quest</span>Drink once more → <strong>Thiollier invades you in the Garden</strong> → defeat him (host's fight) → <strong>St. Trina's Smile</strong>; exhaust his dialogue. <span class="where">His last beat waits for after the burn — Phase 14 remembers it for you.</span></li>
+    </ul>
+
+    <h4 class="u">Charo's Hidden Grave and the Dragon's Pit</h4>
+    <ul>
+      <li class="ck" data-id="f41">Lesser Golden Hippopotamus in Charo's western lake: fragment drop</li>
+      <li class="ck" data-id="nb-deathrite"><strong>Deathrite Bird</strong> — Charo's Hidden Grave</li>
+      <li class="ck" data-id="nb-dragonman">Dragon's Pit — <strong>Ancient Dragon-Man</strong> <span class="where">(Dragon-Hunter's Great Katana — the anti-dragon weapon for Phase 13)</span></li>
+      <li class="ck" data-id="f40">Exit the pit at the Foot of the Jagged Peak: fragment on the path past the spiritsprings — <span class="where">then teleport out. Bayle waits until Phase 13, when your blessing matches his temper.</span></li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Putrescent Knight is a chase-fight — the free player pre-positions where his charge ends. In the Garden, remember invasions by NPCs (Thiollier here) target the host even with a phantom in-world; fight him 2-v-1 without guilt.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 7 -->
+  <article class="phase" id="phase-7">
+    <div class="phase-head"><span class="ph-num u">7</span><h3>Shadow Keep — hippo, letters, and Messmer</h3><span class="ph-bless u">Blessing on exit ≈ <b>13</b></span></div>
+    <p class="grace-note">Graces: Shadow Keep Main Gate · Main Gate Plaza · Storehouse floors · Dark Chamber Entrance</p>
+
+    <h4 class="u">The front hall</h4>
+    <ul>
+      <li class="ck" data-id="nb-hippo"><strong>Golden Hippopotamus</strong> — charges the moment the plaza door opens; it drops <strong>two fragments</strong> at once</li>
+      <li class="ck" data-id="f20">Golden Hippopotamus fragment (first)</li>
+      <li class="ck" data-id="f21">Golden Hippopotamus fragment (second)</li>
+      <li class="ck" data-id="f22">Church District: fragment on the hand of the sunken giant Marika statue <span class="where">(cross the Bonny bridge freely now — the seal already fell on your terms)</span></li>
+      <li class="ck" data-id="q-prayer"><span class="chip chip-quest u">Quest</span><strong>Queelign's Prayer Room</strong>: from Church District Entrance grace, over the rooftops and beams to the north-east, through the yellow door (no need to drain anything). Hear his confession; his iris choice comes in Phase 10 alongside Jolán's.</li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Talisman of Lord's Bestowal</strong> — window ledge jump in the Main Gate Plaza hall.</li>
+      <li><strong>Iris of Grace #1</strong> — from West Rampart grace, east into the Living Jar room, before an altar. Take it now; two NPCs will each want an iris.</li>
+    </ul>
+
+    <h4 class="u">The Storehouse — Ansbach's letters, in exact order</h4>
+    <div class="beat">
+      <p><span class="chip chip-quest u">Strict sequence — the scroll comes fourth, not first</span></p>
+      <ol>
+        <li>Talk to <strong>Ansbach</strong> (First Floor) — he asks after Freyja.</li>
+        <li>Climb to <strong>Freyja</strong> (Seventh Floor); hear out her «beloved scion» question — answer freely.</li>
+        <li>Report back to Ansbach.</li>
+        <li>Fetch the <strong>Secret Rite Scroll</strong> — Fourth Floor: from the grace go outside and up past the fire mage, take the staircase down on the left, and it's on a table behind the bookshelf in the room below.</li>
+        <li>Give Ansbach the scroll; discuss «Freyja's decision»; <em>rest</em> → he hands you the <strong>Letter for Freyja</strong>.</li>
+        <li>Deliver it to Freyja → <strong>Golden Lion Shield</strong>; report back once more.</li>
+      </ol>
+      <p><span class="chip chip-lock u">Lock</span>Hand the scroll over <em>before</em> steps 1–3 and Ansbach walks off after your next rest — the letter, Freyja's endgame role, and half his questline die. The scroll is <strong>here in the Storehouse</strong>, not in Enir-Ilim as some older guides claim.</p>
+    </div>
+    <ul>
+      <li class="ck" data-id="q-letter-chain">Letter chain complete, in the order above</li>
+      <li class="ck" data-id="f23">Storehouse Fourth Floor: fragment at Miquella's Cross <span class="where">(jump across from the climbing statue)</span></li>
+      <li class="ck" data-id="f24">Statue outside the Dark Chamber, pre-boss room</li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Boltdrake +3</strong> — Second Floor railing jump; <strong>Pearldrake +3</strong> — Third Floor, out on the hanging statue; <strong>Fire Knight's Greatsword</strong> — farmable from the Fire Knights here.</li>
+    </ul>
+
+    <h4 class="u">Leda against Hornsent — settle it on the battlements</h4>
+    <ul>
+      <li class="ck" data-id="q-leda-hornsent"><span class="chip chip-lock u">Deadline</span>On the battlements by the burning boats (before the Storehouse back entrance) two signs wait: Leda's red, Hornsent's gold. <strong>Take the gold — defend Hornsent</strong> → <strong>Ash of War: Swift Slash + Leda's Rune</strong>, and everyone lives. <span class="where">These signs are erased the instant you first step through Messmer's fog. Do this first, whatever else you skip.</span></li>
+    </ul>
+
+    <h4 class="u">Messmer the Impaler</h4>
+    <div class="beat warn">
+      <p><span class="chip chip-lock u">Seal II</span>Fog = the Leda/Hornsent signs die. Kill = Grandam locks if unmet (you met her in Phase 2), and Leda turns her eye to Ansbach. Checklist above clean? Then burn him down.</p>
+    </div>
+    <ul>
+      <li class="ck" data-id="q-hornsent-messmer"><span class="chip chip-quest u">Quest</span>Summon <strong>Hornsent's gold sign</strong> at the door, <em>win with him alive in the winning attempt</em>, then talk to him at the boss-room grace after. <span class="where">This routes him to his proper duel later instead of the endgame gank.</span></li>
+      <li class="ck" data-id="b-messmer"><strong>Messmer the Impaler</strong> — the DLC's centerpiece. Community floor is blessing 12+; you stand at ~12–13. <span class="where">Want a cushion? Pull Phase 8's fragment run (Back Gate + the Chalice's five) forward and walk in at 14–15 — the keep's back door is open even now.</span></li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Messmer + Hornsent + your friend is a legal trio — NPC signs stack with a phantom. His dive-grab targets one player; the untargeted one gets his whole recovery for free. Phase 2's snake form re-locks aggro constantly: call targets on voice, and save both flasks for after the mid-fight cutscene.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 8 -->
+  <article class="phase" id="phase-8">
+    <div class="phase-head"><span class="ph-num u">8</span><h3>Scaduview and the Hinterland</h3><span class="ph-bless u">Blessing on exit ≈ <b>15</b></span></div>
+    <p class="grace-note">Graces: Shadow Keep, Back Gate · Scaduview Cross · Fingerruins Rise · Scadutree Base</p>
+
+    <h4 class="u">First: Leda turns on Ansbach</h4>
+    <ul>
+      <li class="ck" data-id="q-leda-ansbach"><span class="chip chip-lock u">Deadline</span>With Messmer dead, return to <strong>Highroad Cross</strong> and talk to Leda — reload the grace until she names <strong>Ansbach</strong>. Then at the Storehouse First Floor: two signs. <strong>Take the gold — defend Ansbach</strong> → <strong>Ansbach's Longbow + Leda's Rune</strong>, and his endgame stays alive. <span class="where">Must be resolved before Seal III; do it now while it's fresh.</span></li>
+    </ul>
+
+    <h4 class="u">Through the back gate</h4>
+    <ul>
+      <li class="ck" data-id="f25">Fragment: statue base in the room adjacent to the Back Gate grace</li>
+      <li class="ck" data-id="q-omother-use"><span class="chip chip-quest u">Quest</span>Perform <strong>«O Mother»</strong> at the headless Marika statue beside the Back Gate grace — the wall opens onto <strong>Scaduview</strong>.</li>
+      <li class="ck" data-id="b-gaius"><strong>Commander Gaius</strong> — boar cavalry on the field beyond <span class="where">(community rates him 12–15; open by baiting the opening charge sideways)</span></li>
+      <li class="ck" data-id="f19">Scaduview Cross, at Miquella's Cross</li>
+      <li class="ck" data-id="f26">Scadutree Chalice: fragment 1 of 5 around the chalice roots</li>
+      <li class="ck" data-id="f27">Scadutree Chalice: fragment 2</li>
+      <li class="ck" data-id="f28">Scadutree Chalice: fragment 3</li>
+      <li class="ck" data-id="f29">Scadutree Chalice: fragment 4</li>
+      <li class="ck" data-id="f30">Scadutree Chalice: fragment 5 — <span class="where">five in one meadow; the single biggest blessing spike in the DLC</span></li>
+      <li class="ck" data-id="nb-fallingstar"><strong>Full-Grown Fallingstar Beast</strong> — crater by the Fingerruins Rise</li>
+    </ul>
+
+    <h4 class="u">The Hinterland</h4>
+    <ul>
+      <li class="ck" data-id="q-shaman">Shaman Village (idyllic, empty, heartbreaking): the <strong>Golden Braid</strong> talisman — <span class="where">maximum holy negation; this is THE Radahn talisman. Non-negotiable pickup.</span></li>
+      <li class="ck" data-id="q-ymir-dheo"><span class="chip chip-quest u">Quest</span><strong>Finger Ruins of Dheo</strong>: ring Ymir's second bell (two Tree Sentinels patrol the approach) → warp back to Ymir → Cerulean Seed +1 and the <strong>third map</strong>.</li>
+      <li class="ck" data-id="b-avatar"><strong>Scadutree Avatar</strong> — at the luminous tree of Scadutree Base, below the chalice fields → <strong>Miquella's Great Rune</strong> <span class="where">(quest key item; 12–14 recommended, you're past it — its three lives still demand patience)</span></li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Gaius's charge is the whole fight: the free player stands off-axis and punishes every pass. The Avatar resurrects twice — budget flasks for three healthbars, and let the player with better rot/bleed procs stay glued to it.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 9 -->
+  <article class="phase" id="phase-9">
+    <div class="phase-head"><span class="ph-num u">9</span><h3>The Abyss — river, catacombs, woods, manse</h3><span class="ph-bless u">Blessing on exit ≈ <b>17</b></span></div>
+    <p class="grace-note">Graces: Recluses' River Upstream · Darklight Catacombs · Forsaken Graveyard · Midra's Manse</p>
+
+    <h4 class="u">Move</h4>
+    <p>Drop from the Storehouse Back Section balconies onto the ledges above <strong>Recluses' River</strong> — the descent into the DLC's horror basement.</p>
+    <ul>
+      <li class="ck" data-id="f31">Recluses' River: corpse at the waterfall base (Upstream)</li>
+      <li class="ck" data-id="f32">Lesser Golden Hippopotamus in the Downstream lake — fragment 1</li>
+      <li class="ck" data-id="f33">Lesser Golden Hippopotamus in the Downstream lake — fragment 2</li>
+      <li class="ck" data-id="nb-jori">Darklight Catacombs — <strong>Jori, Elder Inquisitor</strong> <span class="where">(Viridian Amber Medallion +3 en route)</span></li>
+      <li class="ck" data-id="m4">Map: The Abyss stele, on the main path after descending into the Abyssal Woods</li>
+    </ul>
+
+    <div class="beat warn">
+      <p><span class="chip chip-lock u">Region law</span>The <strong>Abyssal Woods bans Torrent even solo</strong>, and the Aged Ones' madness gaze cannot be fought — <strong>walk, crouch, and do not look at them</strong>; break line of sight, or take the parry-window they offer if grabbed. Spirit summoning is suppressed in the stalker zones, and player summoning is patchy in the open woods — <strong>plan this stretch as parallel solo play</strong> (each in your own world, on voice), then co-op resumes at the Manse door.</p>
+    </div>
+
+    <ul>
+      <li class="ck" data-id="f34">Abandoned Church: fragment 1 of 2 before the altar</li>
+      <li class="ck" data-id="f35">Abandoned Church: fragment 2</li>
+      <li class="ck" data-id="f36">North of the Abyssal Woods grace: corpse against a tree</li>
+      <li class="ck" data-id="nb-lamenter">Lamenter's Gaol (south) — <strong>Lamenter</strong> <span class="where">(the mask-mimic; genuinely cursed dungeon, bring humor)</span></li>
+      <li class="ck" data-id="b-midra"><strong>Midra, Lord of Frenzied Flame</strong> — beneath Midra's Manse <span class="where">(13–15 recommended; one of the best fights FromSoft has ever shipped — savor it)</span></li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Midra's arena summons work normally — sign at the Second Floor Chamber grace. His frenzy-flame ground stays lethal after the visual fades; the free player calls safe ground on voice. Two Revered Spirit Ashes hide in the manse — grab them, your NPC allies in Phase 14 scale off them.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 10 -->
+  <article class="phase" id="phase-10">
+    <div class="phase-head"><span class="ph-num u">10</span><h3>Metyr, and the end of Ymir's dream</h3><span class="ph-bless u">Blessing holds at <b>17</b></span></div>
+    <p class="grace-note">Graces: Cathedral of Manus Metyr · Finger Ruins of Miyr · Church of the Two Fingers</p>
+    <ul>
+      <li class="ck" data-id="q-ymir-miyr"><span class="chip chip-quest u">Quest</span>Back at the cathedral Ymir is gone — <strong>sit in his chair</strong> to open the way below. On the descent, <strong>Swordhand of Night Anna invades</strong> (→ Claws of Night). Ring the third bell at the <strong>Finger Ruins of Miyr</strong>.</li>
+      <li class="ck" data-id="b-metyr"><strong>Metyr, Mother of Fingers</strong> — remembrance boss in the cradle below <span class="where">(12–14; dodge the laser-sweep INTO the spin)</span></li>
+      <li class="ck" data-id="nb-ymirfight">Return and touch the chair: <strong>Jolán invades, then Count Ymir, Mother of Fingers</strong> → Maternal Staff, Ymir's Bell Bearing, High Priest set <span class="where">(Cherishing Fingers incantation in the graveyard west)</span></li>
+      <li class="ck" data-id="q-jolan-iris"><span class="chip chip-quest u">Quest</span>The wounded <strong>Jolán</strong> asks for an iris — and so does <strong>Queelign</strong> in his prayer room. Two of each exist, so both can be served: the crowd-favorite split is <strong>Occultation to Jolán → Sword of Night</strong> (superb dex katana-class blade) and <strong>Grace to Queelign → his spirit ashes</strong>. (Grace to Jolán instead ends in the Jolán-and-Anna twin ash via Rabbath's Rise, if you'd rather have the pair.)</li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>This chain is why we rang bells at every stop — it survives every seal, but doing it now means <strong>Jolán's gold sign could have stood at Messmer's door</strong> in your friend's world if they finish the chain before their own Messmer session. Worth sequencing when their world hosts this stretch.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 11 -->
+  <article class="phase" id="phase-11">
+    <div class="phase-head"><span class="ph-num u">11</span><h3>Rauh Base — the jungle shelf</h3><span class="ph-bless u">Blessing on exit ≈ <b>17</b></span></div>
+    <p class="grace-note">Graces: Ravine North · Temple Town Ruins · Viaduct Minor Tower · Taylew's Ruined Forge</p>
+    <p>Enter through the pool-cave north of Moorth Ruins. This shelf exists to arm you for the summit.</p>
+    <ul>
+      <li class="ck" data-id="m5">Map: Rauh Ruins stele, canyon path near Temple Town Ruins</li>
+      <li class="ck" data-id="f42">Temple Town Ruins: fragment on the middle bridge (climb up)</li>
+      <li class="ck" data-id="f43">Lesser Golden Hippopotamus in the southern lake, south of Viaduct Minor Tower</li>
+      <li class="ck" data-id="nb-rugalea"><strong>Rugalea the Great Red Bear</strong> — the ravine</li>
+      <li class="ck" data-id="nb-dkscorpion">Scorpion River Catacombs — <strong>Death Knight</strong> <span class="where">(Cerulean Amber Medallion +3)</span></li>
+      <li class="ck" data-id="nb-taylew">Taylew's Ruined Forge — golem gauntlet <span class="where">(Anvil Hammer at the top; Pearl Shield Talisman in the Messmer camp south-west of the forge)</span></li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Two-Handed Sword Talisman</strong> — chest in Temple Town Ruins. (Older guides put it at Fort of Reprimand — that chest holds the Flamedrake +3. It's here.)</li>
+    </ul>
+  </article>
+
+  <!-- PHASE 12 -->
+  <article class="phase" id="phase-12">
+    <div class="phase-head"><span class="ph-num u">12</span><h3>Ancient Ruins of Rauh — Romina at the Bud</h3><span class="ph-bless u">Blessing on exit ≈ <b>18</b></span></div>
+    <p class="grace-note">Graces: Church of the Crusade → West Rampart → Grand Stairway · Rauh Ancient Ruins East/West · Church of the Bud</p>
+    <ul>
+      <li class="ck" data-id="nb-lion2">Grand Stairway plateau — <strong>Divine Beast Dancing Lion</strong> (repeat) → the <strong>Divine Beast Head</strong> helm</li>
+      <li class="ck" data-id="q-grandam2"><span class="chip chip-quest u">Quest</span>Wear the Divine Beast Head to <strong>Grandam</strong> in Belurat → Gourmet Scorpion Soup; reload and loot her second soup as she sleeps. Her tale ends warm.</li>
+      <li class="ck" data-id="nb-devonia"><strong>Devonia, Crucible Knight</strong> — at the Rauh East cross arena</li>
+      <li class="ck" data-id="f44">Rauh Ancient Ruins East, at Miquella's Cross (Devonia's arena)</li>
+      <li class="ck" data-id="f45">Ruins north of that cross: pot-carrier Shadow after a jump</li>
+      <li class="ck" data-id="f46">Rauh Ancient Ruins West: large altar inside the great hall</li>
+      <li class="ck" data-id="q-hornsent-bud"><span class="chip chip-quest u">Quest</span><strong>Approach the Church of the Bud's final staircase ON FOOT</strong> — Hornsent invades for his reckoning with you (he cannot forgive your grace-given kind sparing Messmer's kin, whatever side you took) → <strong>Falx, Hornsent's Set, Soiled Loincloth</strong>. <span class="where">Mounted approach can skip the trigger — walk it.</span></li>
+      <li class="ck" data-id="b-romina"><strong>Romina, Saint of the Bud</strong> — Church of the Bud <span class="where">(12–14 recommended, you're at 18 — her rot still ignores your armor class; bring boluses)</span></li>
+    </ul>
+    <ul class="plain">
+      <li><strong>Talisman of All Crucibles</strong> — hidden ledge off the Grand Stairway; <strong>Verdigris Discus</strong> — north-east ruins.</li>
+    </ul>
+    <div class="beat warn">
+      <p><span class="chip chip-lock u">Hold the torch</span>Romina's fall puts <strong>Messmer's Kindling</strong> one altar away from Seal III. <strong>Do not burn anything yet.</strong> Phases 13 and the audit stand between you and the flame.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 13 -->
+  <article class="phase" id="phase-13">
+    <div class="phase-head"><span class="ph-num u">13</span><h3>Jagged Peak — Igon's vengeance</h3><span class="ph-bless u">Blessing holds at <b>18</b></span></div>
+    <p class="grace-note">Graces: Foot of the Jagged Peak · Jagged Peak Mountainside · Grand Altar of Dragon Communion</p>
+    <ul>
+      <li class="ck" data-id="nb-drakes">The mountain path: solo drake at the foot, then <strong>two drakes fighting each other</strong> mid-climb — let them bleed each other first</li>
+      <li class="ck" data-id="q-igon-finger"><span class="chip chip-quest u">Quest</span>Past the twin drakes, find <strong>Igon crawling in the red-smoke canyon</strong> → exhaust him → receive <strong>Igon's Furled Finger</strong>.</li>
+      <li class="ck" data-id="q-priestess"><span class="chip chip-quest u">Quest</span>Visit the <strong>Dragon Communion Priestess</strong> at the Grand Altar <em>before Bayle dies</em> — accept «Devour draconic essence» → <strong>Ancient Dragon's Blessing</strong>. <span class="where">Optional fork: give her Thiollier's Concoction at night for the Florissax spirit-ash ending — it closes her blessing services, so decide as a pair.</span></li>
+      <li class="ck" data-id="nb-senessax"><strong>Ancient Dragon Senessax</strong> — guards the approach to the summit</li>
+      <li class="ck" data-id="q-igon-bayle"><span class="chip chip-quest u">Quest</span>At Bayle's fog, use <strong>Igon's summon sign</strong>. Not mechanically required — but «CURSE YOU, BAYLE!» is the single greatest NPC moment FromSoft has ever recorded, and you two deserve to hear it live.</li>
+      <li class="ck" data-id="b-bayle"><strong>Bayle the Dread</strong> — the summit <span class="where">(14–17 recommended; you're at 18. Dragon-Hunter's Great Katana shines here)</span></li>
+    </ul>
+    <ul class="plain">
+      <li>After: talk to Igon, then collect <strong>Igon's Greatbow, set, and Bell Bearing</strong> at the Foot of the Jagged Peak; resolve the Priestess (Heart of Bayle trades for his incantations at her altar).</li>
+    </ul>
+    <div class="beat coop">
+      <p><span class="chip chip-coop u">Co-op</span>Bayle + Igon + two players is maximum cinema and honestly the intended experience. His flame carpets punish grouping — fight from his flanks at 10-and-2, never both at the head.</p>
+    </div>
+  </article>
+
+  <!-- PHASE 14 -->
+  <article class="phase" id="phase-14">
+    <div class="phase-head"><span class="ph-num u">14</span><h3>The burning, Enir-Ilim, and the Promised Consort</h3><span class="ph-bless u">Blessing on exit = <b>20</b></span></div>
+    <p class="grace-note">Graces: Scadutree Base → teleport · Enir-Ilim: Spiral Rise · Cleansing Chamber Anteroom · Divine Gate Front Staircase</p>
+
+    <div class="beat warn">
+      <p><span class="chip chip-lock u">Seal III — final audit</span>Burn only when every line below is true <em>in the hosting world</em> (then again in the other):</p>
+      <ol>
+        <li>Leda's two fights resolved (Hornsent defended, Ansbach defended).</li>
+        <li>Ansbach's letter chain complete through Freyja's shield.</li>
+        <li>Thiollier beaten in the Garden, dialogue exhausted.</li>
+        <li>Dane dueled. Moore answered «I don't know». Grandam's soups done.</li>
+        <li>Hornsent's staircase duel fought at the Bud.</li>
+        <li>Any Scadutree / Revered fragments you still want — the NPC allies ahead scale off Revered blessing.</li>
+      </ol>
+    </div>
+    <ul>
+      <li class="ck" data-id="q-audit">Audit passed in this world</li>
+      <li class="ck" data-id="q-burn"><span class="chip chip-lock u">Seal III</span>Beyond Romina's church, commit <strong>Messmer's Kindling</strong> to the Sealing Tree. The Land of Shadow empties; you wake at the foot of <strong>Enir-Ilim</strong>.</li>
+      <li class="ck" data-id="q-ahha"><span class="chip chip-quest u">Quest</span><strong>Immediately warp back to the Garden of Deep Purple:</strong> Thiollier lies at St. Trina's roots. Relay her words, drink once more, hear his broken «…AH-HA…». <span class="where">This one step arms his summon signs for everything ahead.</span></li>
+    </ul>
+
+    <h4 class="u">The climb — last four fragments</h4>
+    <ul>
+      <li class="ck" data-id="f47">Spiral Rise: at Miquella's Cross</li>
+      <li class="ck" data-id="f48">Statue-base room after the jumping puzzle in the Belurat-style tower section</li>
+      <li class="ck" data-id="f49">Altar room off the Outer Tower stairs</li>
+      <li class="ck" data-id="f50">Cleansing Chamber Anteroom: on the altar — <strong>Blessing 20. Twice the sword, half the wound.</strong></li>
+    </ul>
+    <ul class="plain">
+      <li>Detour on the climb: <strong>Euporia</strong> (the twinned staff-blade) down the hidden path; four Revered Spirit Ashes hide in these halls — see the master list.</li>
+    </ul>
+
+    <h4 class="u">Needle Knight Leda and her allies</h4>
+    <ul>
+      <li class="ck" data-id="q-gank-summons"><span class="chip chip-quest u">Quest</span>At the Cleansing Chamber fog: summon <strong>Ansbach</strong> and <strong>Thiollier</strong> (gold signs — earned by everything above) plus your friend.</li>
+      <li class="ck" data-id="nb-ledagank"><strong>Leda and Allies</strong> — with this guide's choices her side is <strong>Leda, Dryleaf Dane, and Freyja</strong>; Hornsent already had his reckoning and Moore stayed at his camp. Four of you against three of them. <span class="where">→ 300,000 runes, Leda's Sword and set, Freyja's greatsword and set, Dane's Footwork.</span></li>
+      <li class="ck" data-id="q-stair"><span class="chip chip-quest u">Quest</span>Before the last lift: <strong>exhaust Ansbach at the Divine Gate Front Staircase</strong> (and Thiollier beside him) — «a lord not for gods, but for men.»</li>
+    </ul>
+
+    <h4 class="u">Promised Consort Radahn</h4>
+    <ul>
+      <li class="ck" data-id="q-radahn-summons"><span class="chip chip-quest u">Quest</span>Both NPC signs stand at the fog since patch 1.13 — <strong>Ansbach + Thiollier + your friend</strong> makes a four-strong warband, exactly as Miquella feared.</li>
+      <li class="ck" data-id="b-radahn"><strong>Promised Consort Radahn</strong> — blessing 20, <strong>Golden Braid</strong> equipped for phase two's holy rain (patch 1.14 tamed his opening and made the light beams readable — the post-nerf fight is hard but fair). Cross-slash comes in pairs: dodge <em>into</em> the second. <span class="where">When he falls, the DLC is yours — twice, when the other world catches up.</span></li>
+    </ul>
+
+    <h4 class="u">After the dust</h4>
+    <ul class="plain">
+      <li>Arena entrance: <strong>Ansbach's full attire, Obsidian Lamina, Furious Blade of Ansbach; Thiollier's set and Hidden Needle</strong> — their stories' end, your reward for tending them.</li>
+      <li>St. Trina sleeps forever now — take <strong>St. Trina's Blossom</strong> from her.</li>
+      <li>No NG+ triggers. Ymir, Igon, Queelign, Grandam, stray fragments, paintings — all safely finishable post-game. The Land of Shadow waits as long as you like.</li>
+    </ul>
+  </article>
+</section>
+
+<!-- ============ PART IV ============ -->
+<section class="part" id="tables">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part IV</p>
+    <h2>Boss Reference</h2>
+    <p>The eleven remembrances at a glance — blessing targets are community consensus on the current patch.</p>
+  </div>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Boss</th><th>Where</th><th>Blessing</th><th>NPC sign (deadline)</th></tr></thead>
+      <tbody>
+        <tr><td>Divine Beast Dancing Lion</td><td>Belurat rooftop</td><td class="num">3–5</td><td>Freyja (dies at Seal I)</td></tr>
+        <tr><td>Rellana, Twin Moon Knight</td><td>Castle Ensis</td><td class="num">5–8</td><td>Leda (dies at Seal I)</td></tr>
+        <tr><td>Putrescent Knight</td><td>Stone Coffin Fissure floor</td><td class="num">7–9</td><td>—</td></tr>
+        <tr><td>Messmer the Impaler</td><td>Shadow Keep, Dark Chamber</td><td class="num">12–15</td><td>Hornsent · Jolán (full Ymir chain first)</td></tr>
+        <tr><td>Commander Gaius</td><td>Beyond the Back Gate</td><td class="num">12–15</td><td>—</td></tr>
+        <tr><td>Scadutree Avatar</td><td>Scadutree Base</td><td class="num">12–14</td><td>—</td></tr>
+        <tr><td>Metyr, Mother of Fingers</td><td>Finger Ruins of Miyr</td><td class="num">12–14</td><td>—</td></tr>
+        <tr><td>Midra, Lord of Frenzied Flame</td><td>Midra's Manse, the Abyss</td><td class="num">13–15</td><td>—</td></tr>
+        <tr><td>Romina, Saint of the Bud</td><td>Church of the Bud, Rauh</td><td class="num">12–14</td><td>—</td></tr>
+        <tr><td>Bayle the Dread</td><td>Jagged Peak summit</td><td class="num">14–17</td><td>Igon (finger from the canyon)</td></tr>
+        <tr><td>Promised Consort Radahn</td><td>Enir-Ilim, Divine Gate</td><td class="num">17–20</td><td>Ansbach + Thiollier (quests complete)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><em>Rhythm of the curve:</em> patch 1.12.2 front-loaded the blessing — most of your power arrives by level 12–13, which is why the mid-game targets cluster there. Level 20 ≈ <strong>2.05× damage dealt, ~0.49× taken</strong>. A duo can run one or two levels under every target; the +60% boss HP is more than paid for by two brains.</p>
+</section>
+
+<!-- ============ PART V ============ -->
+<section class="part" id="npcs">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part V</p>
+    <h2>The Followers — NPC Appendix</h2>
+    <p>The «why» behind the route's quest beats — one entry per soul in Miquella's train, locks in bold.</p>
+  </div>
+
+  <div class="npc"><h3>Needle Knight Leda<span class="role">the zealot</span></h3>
+    <ul>
+      <li>Summonable at Rellana <strong>until Seal I</strong>; suspicion dialogue after it (outcome fixed: she moves on Hornsent, then Ansbach).</li>
+      <li>Two faction fights — battlements (vs Hornsent, <strong>erased at Messmer's fog</strong>) and Storehouse 1F (vs Ansbach, after Messmer). Defending both keeps everyone alive; each defense pays <strong>Leda's Rune</strong> plus Swift Slash / Ansbach's Longbow.</li>
+      <li>Leads the Enir-Ilim gank regardless; her Sword and set drop there. Siding <em>with</em> her instead yields Hornsent's and Ansbach's gear early — a second-playthrough path, not this one.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Sir Ansbach<span class="role">Mohg's old blade, your best ally</span></h3>
+    <ul>
+      <li>Main Gate Cross → Storehouse 1F after Seal I. The letter chain is <strong>strictly ordered</strong> — the Secret Rite Scroll (Storehouse 4F) is handed over <em>fourth</em>, never first.</li>
+      <li>Must survive Leda (defend him) to stand at the gank and at Radahn's fog.</li>
+      <li>Full reward on Radahn's death: Wise Man's Mask, his attire, <strong>Obsidian Lamina</strong>, <strong>Furious Blade of Ansbach</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Redmane Freyja<span class="role">Radahn's veteran</span></h3>
+    <ul>
+      <li>Three-Path Cross → Storehouse 7F. Lion summon <strong>dies at Seal I</strong>.</li>
+      <li>Her «beloved scion» question has no wrong answer; the <strong>Letter for Freyja</strong> earns the Golden Lion Shield and sends her — willingly — to Leda's side at the gank, where her greatsword and set drop.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Hornsent<span class="role">the last of the tower people</span></h3>
+    <ul>
+      <li>Gives the Cross Map at Three-Path; moves to Highroad Cross.</li>
+      <li>Defend him on the battlements (<strong>before Messmer's fog</strong>), summon him for Messmer and <strong>talk to him after the kill</strong> — then meet his grief at the Bud staircase (<strong>on foot</strong>). His Falx and set come from that duel; no route spares him.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Thiollier<span class="role">St. Trina's devotee</span> &amp; St. Trina<span class="role">the sleeping half of Miquella</span></h3>
+    <ul>
+      <li><strong>Black Syrup trade first</strong> (needs Moore) — it closes when he leaves for the Garden.</li>
+      <li>Nectar ×4 → relay ×2 → his invasion → post-burn «AH-HA» → signs at the gank and Radahn. Rewards at the end: his set and the <strong>Hidden Needle</strong>.</li>
+      <li>St. Trina's four draughts carry Miquella's counter-testimony — the DLC's quiet thesis. Drink five and six if you want her whole truth; she has no more locks.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Moore<span class="role">the forager</span></h3>
+    <ul>
+      <li>Shopkeeper and brood-father. <strong>Two dead pests anywhere = he hunts you.</strong></li>
+      <li>«I don't know» keeps him (and his shop) all run — the keep-everyone-alive answer. His Verdigris set and greatshield exist only down the other answers, or off his corpse; let them go this time.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Dryleaf Dane<span class="role">the silent fist</span></h3>
+    <ul>
+      <li>Gesture-duel at Moorth Ruins (gesture + missive from Highroad Cross grace) → <strong>Dryleaf Arts</strong>. Duel before Seal III.</li>
+      <li>He answers Leda's call at the gank no matter what — his Footwork waits on his corpse there. Some fists only open one way.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Count Ymir &amp; Jolán / Anna<span class="role">the fingers' mother-seeker</span></h3>
+    <ul>
+      <li>Three bells in map order — Rhia (coast), Dheo (Hinterland, via O Mother), Miyr (below the cathedral) — then Metyr, then his own revelation in the chair.</li>
+      <li><strong>Immune to all four seals</strong>; only skipped steps can break it. Finish pre-Messmer in a world if you want Jolán's sign at that door. Iris choice: Occultation → <strong>Sword of Night</strong>; Grace → the Jolán(-and-Anna) ashes.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Igon<span class="role">broken by Bayle, unbowed</span> &amp; the Dragon Communion Priestess</h3>
+    <ul>
+      <li>Roadside → red-smoke canyon → his Furled Finger → <strong>his sign at Bayle</strong>. Survives every seal; only killing Bayle without meeting the Priestess voids <em>her</em> services.</li>
+      <li>Priestess before Bayle for the Ancient Dragon's Blessing; her Florissax ending costs Thiollier's Concoction and her shop — a deliberate trade.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Fire Knight Queelign<span class="role">the confessed crusader</span></h3>
+    <ul>
+      <li>Two invasions (Belurat fountain; Church of the Crusade), second always yields the <strong>Prayer Room Key</strong>; his room hangs off the Church District rooftops.</li>
+      <li>Iris of Grace → his spirit ashes; Occultation → his greatsword. Survives every seal — a safe post-game errand if skipped.</li>
+    </ul>
+  </div>
+
+  <div class="npc"><h3>Hornsent Grandam<span class="role">the last hearth of Belurat</span></h3>
+    <ul>
+      <li><strong>Speak before Messmer dies or she never speaks at all.</strong> Stew → Hornsent → Furnace Visages; Divine Beast Head → her final soups. Small quest, large heart.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PART VI ============ -->
+<section class="part" id="lists">
+  <div class="part-head">
+    <p class="part-eyebrow u">Part VI</p>
+    <h2>Master Lists</h2>
+    <p>The 50 Scadutree Fragments live inside their phases above. Below: the 25 Revered Spirit Ashes (they feed Torrent and every NPC ally you summon) and the five map steles.</p>
+  </div>
+
+  <h4 class="u" style="letter-spacing:.2em; text-transform:uppercase; font-size:12px; color:var(--gold); font-family:ui-sans-serif,system-ui,sans-serif">Revered Spirit Ashes — 25</h4>
+  <ul style="list-style:none; padding-left:0">
+    <li class="ck" data-id="ra01">Gravesite Plain: statue north-east of the first grace, by the hanging-corpse tree</li>
+    <li class="ck" data-id="ra02">Gravesite Plain: pond east of Cliffroad Terminus (rot dogs)</li>
+    <li class="ck" data-id="ra03">Abandoned Ailing Village: broken statue guarded by Man-Flies</li>
+    <li class="ck" data-id="ra04">Belurat: altar in the spider-scorpion room — first of two</li>
+    <li class="ck" data-id="ra05">Belurat: same altar, second pickup</li>
+    <li class="ck" data-id="ra06">Belurat: right side of the Dancing Lion's arena, after the kill</li>
+    <li class="ck" data-id="ra07">Belurat: rooftop with four Gravebirds — pot-carrier drop</li>
+    <li class="ck" data-id="ra08">Belurat: central-tree courtyard opposite the Horned Warrior bridge</li>
+    <li class="ck" data-id="ra09">Ellac River Cave: altar near the grace</li>
+    <li class="ck" data-id="ra10">Bonny Village: path north from the broken bridge</li>
+    <li class="ck" data-id="ra11">Moorth Ruins: small shack on the east side</li>
+    <li class="ck" data-id="ra12">Ruins of Unte: altar by the south-east stone wall</li>
+    <li class="ck" data-id="ra13">Shadow Keep, Main Plaza: at the climbed statue's feet</li>
+    <li class="ck" data-id="ra14">Specimen Storehouse: hanging-statue railings from the Seventh Floor</li>
+    <li class="ck" data-id="ra15">Temple Town Ruins: south-edge altar</li>
+    <li class="ck" data-id="ra16">Ancient Ruins of Rauh West: pot-carrier drop</li>
+    <li class="ck" data-id="ra17">Ancient Ruins of Rauh West: central statue</li>
+    <li class="ck" data-id="ra18">Rauh East: pot-carrier west of Viaduct Minor Tower grace</li>
+    <li class="ck" data-id="ra19">Village of Flies: body on the pedestal</li>
+    <li class="ck" data-id="ra20">Midra's Manse: bookshelf hall past the great Curseblade</li>
+    <li class="ck" data-id="ra21">Midra's Manse: chandelier by the Second Floor Chamber grace</li>
+    <li class="ck" data-id="ra22">Enir-Ilim: outside First Rise grace, after the Divine Bird Warrior</li>
+    <li class="ck" data-id="ra23">Enir-Ilim: indoor altar with the Man-Fly — first of two</li>
+    <li class="ck" data-id="ra24">Enir-Ilim: same altar, second pickup</li>
+    <li class="ck" data-id="ra25">Enir-Ilim: small altar room guarded by Gravebirds</li>
+  </ul>
+
+  <h4 class="u" style="letter-spacing:.2em; text-transform:uppercase; font-size:12px; color:var(--gold); font-family:ui-sans-serif,system-ui,sans-serif; margin-top:26px">Map steles — 5</h4>
+  <ul class="plain">
+    <li><strong>Gravesite Plain</strong> — Three-Path Cross (owned). · <strong>Scadu Altus</strong> — highway north of Highroad Cross (Phase 4). · <strong>Southern Shore</strong> — Cerulean coast path (Phase 6). · <strong>The Abyss</strong> — below Darklight Catacombs (Phase 9). · <strong>Rauh Ruins</strong> — canyon by Temple Town (Phase 11).</li>
+  </ul>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<section class="part" id="sources">
+  <div class="part-head">
+    <p class="part-eyebrow u">Appendix</p>
+    <h2>Honesty &amp; Sources</h2>
+  </div>
+
+  <div class="honesty">
+    <h3 class="u">Where the record is genuinely fuzzy</h3>
+    <ul>
+      <li><strong>Guest blessing sync:</strong> dominant consensus says the phantom runs at the host's blessing (synced up or down); a minority of early reports said down-only. Either way, the host's blessing is what matters — the route assumes nothing else.</li>
+      <li><strong>Forager Brood Cookbook [7]:</strong> sources disagree (handed over on «Put it behind you» vs on talking with 4+ books found). We collect all six and talk to Moore regardless — covers both accounts.</li>
+      <li><strong>Ansbach's Radahn sign:</strong> consensus needs him alive + scroll given; one major guide also wants the gold-sign defense against Leda. The route does the defense anyway — belt and braces.</li>
+      <li><strong>Moore's camp after the burn</strong> on «I don't know» is reported to persist (medium confidence), and Hornsent's sign at the Golden Hippopotamus is medium-confidence too.</li>
+      <li>Guest rune share (~20–25%) is measured community data, not an official figure.</li>
+    </ul>
+  </div>
+
+  <p class="sources u">
+    Compiled August 2026 against patch 1.16.2 from:
+    <a href="https://eldenring.wiki.fextralife.com/Shadow+Lands+Game+Progress+Route">Fextralife — Shadow Lands progress route</a> ·
+    <a href="https://eldenring.wiki.fextralife.com/Scadutree+Fragment">Scadutree Fragments</a> ·
+    <a href="https://eldenring.wiki.fextralife.com/Revered+Spirit+Ash">Revered Spirit Ash</a> ·
+    <a href="https://eldenring.wiki.fextralife.com/Patch+Notes">patch notes index</a> ·
+    <a href="https://www.powerpyx.com/elden-ring-shadow-of-the-erdtree-dlc-all-side-quests/">PowerPyx — all side quests</a> ·
+    <a href="https://www.powerpyx.com/elden-ring-shadow-of-the-erdtree-dlc-walkthrough/">PowerPyx — walkthrough</a> ·
+    <a href="https://en.bandainamcoent.eu/elden-ring/news/elden-ring-patch-notes-version-113">official 1.13 notes</a> ·
+    <a href="https://www.nme.com/guides/gaming-guides/elden-ring-dlc-boss-order-3769653">NME — boss order &amp; blessing chart</a> ·
+    <a href="https://x.com/illusorywall/status/1514677640455761929">illusorywall — co-op HP scaling</a> ·
+    Fextralife NPC pages (Leda, Ansbach, Freyja, Hornsent, Thiollier, Moore, Dane, Ymir, Igon, Queelign) ·
+    EIP Gaming, GameRant, Game8, Dexerto, Automaton &amp; Steam/Reddit consensus threads.
+  </p>
+
+  <p style="margin-top:24px"><button class="resetbtn u" id="reset-tracker" type="button">Reset all tracker pips</button></p>
+
+  <p class="foot-end">Two Tarnished walked into the Shadow. Both came out with the story.<br>May the best win — and may you both host well.</p>
+</section>
+
+</div><!-- /wrap -->
+
+<dialog id="join-dlg">
+  <h3>Join the shared campaign</h3>
+  <p>Pick any passphrase and share it with your partner out-of-band. The same passphrase on both devices lands you in the same live room &mdash; every pip mirrors within seconds.</p>
+  <p>Anyone holding <em>both</em> this page's link and the passphrase can edit your campaign. Treat the pair like a house key.</p>
+  <input id="join-pass" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. curse-you-bayle">
+  <p class="dlg-note" id="join-err" hidden></p>
+  <div class="dlg-row"><button id="join-cancel" type="button">Cancel</button><button id="join-go" type="button">Join</button></div>
+</dialog>
+
+<script>
+(function(){
+  'use strict';
+  var SB_URL   = 'https://ezjeguskhfufogxnliwd.supabase.co';
+  var SB_KEY   = 'sb_publishable_Spl02NIpuNh5QlejkAv-uA_E0v5qTcn';
+  var LIVE_URL = 'https://lewirock.github.io/erdtree-duo-tracker/';
+  var K_STATE  = 'sote-duo-tracker-v2';
+  var K_OLD    = 'sote-duo-tracker-v1';
+  var K_ROOM   = 'sote-duo-room-key';
+  var SCADU = [1,3,5,7,9,11,13,15,17,20,23,26,29,32,35,38,41,44,47,50];
+  var REV   = [2,4,6,8,10,13,16,19,22,25];
+
+  function seed(){ return { 'f01':{v:[1,0],t:1}, 'nb-blackgaol':{v:[1,0],t:1} }; }
+  function load(){
+    try{
+      var v2 = JSON.parse(localStorage.getItem(K_STATE) || 'null');
+      if (v2 && typeof v2 === 'object') return v2;
+      var v1 = JSON.parse(localStorage.getItem(K_OLD) || 'null');
+      if (v1 && typeof v1 === 'object'){
+        var out = {};
+        Object.keys(v1).forEach(function(id){
+          var p = v1[id] || [0,0];
+          out[id] = { v:[p[0]?1:0, p[1]?1:0], t:1 };
+        });
+        return out;
+      }
+    }catch(e){}
+    return seed();
+  }
+  var items = load();
+  function save(){ try{ localStorage.setItem(K_STATE, JSON.stringify(items)); }catch(e){} }
+  function level(n, th){ var lv=0; for(var i=0;i<th.length;i++){ if(n>=th[i]) lv=i+1; } return lv; }
+
+  var rows = Array.prototype.slice.call(document.querySelectorAll('li.ck'));
+  rows.forEach(function(li){
+    var id = li.getAttribute('data-id');
+    var pips = document.createElement('span');
+    pips.className = 'pips';
+    [0,1].forEach(function(w){
+      var b = document.createElement('button');
+      b.type='button'; b.className='pip'; b.setAttribute('data-w', String(w));
+      b.setAttribute('aria-label', (w===0?'Your world: ':'Partner world: ') + li.textContent.trim().slice(0,60));
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', function(){ toggle(id, w); });
+      pips.appendChild(b);
+    });
+    var label = document.createElement('span');
+    label.className='ck-label';
+    while(li.firstChild) label.appendChild(li.firstChild);
+    li.appendChild(pips); li.appendChild(label);
+  });
+
+  var dirty = {};
+  function toggle(id, w){
+    var cur = items[id] || {v:[0,0], t:0};
+    var v = [cur.v[0]?1:0, cur.v[1]?1:0];
+    v[w] = v[w] ? 0 : 1;
+    items[id] = { v:v, t:Date.now() };
+    dirty[id] = true;
+    save(); paint(); queuePush();
+  }
+
+  var statA=document.getElementById('stat-a'), statB=document.getElementById('stat-b'), statR=document.getElementById('stat-rem');
+  function paint(){
+    var fa=0,fb=0,va=0,vb=0,rem=0;
+    rows.forEach(function(li){
+      var id = li.getAttribute('data-id') || '';
+      var cur = items[id] || {v:[0,0]};
+      var on0=!!cur.v[0], on1=!!cur.v[1];
+      var btns = li.querySelectorAll('.pip');
+      if(btns[0]){ btns[0].classList.toggle('on', on0); btns[0].setAttribute('aria-pressed', on0?'true':'false'); }
+      if(btns[1]){ btns[1].classList.toggle('on', on1); btns[1].setAttribute('aria-pressed', on1?'true':'false'); }
+      li.classList.toggle('checked-a', on0);
+      if(/^f\d\d$/.test(id)){ if(on0)fa++; if(on1)fb++; }
+      if(/^ra\d\d$/.test(id)){ if(on0)va++; if(on1)vb++; }
+      if(id.indexOf('b-')===0){ if(on0)rem++; }
+    });
+    if(statA) statA.innerHTML='<span class="dot dot-a"></span>Lv <b>'+level(fa,SCADU)+'</b> · R'+level(va,REV)+' · '+fa+'/50';
+    if(statB) statB.innerHTML='<span class="dot dot-b"></span>Lv <b>'+level(fb,SCADU)+'</b> · R'+level(vb,REV)+' · '+fb+'/50';
+    if(statR) statR.innerHTML='Rem <b>'+rem+'</b>/11';
+  }
+
+  var chip = document.getElementById('sync-chip');
+  var dlg = document.getElementById('join-dlg');
+  var roomKey = null;
+  try{ roomKey = localStorage.getItem(K_ROOM) || null; }catch(e){}
+  var pushTimer=null, pollTimer=null, fails=0, lastOk=0, syncing=false, wantAnother=false;
+
+  function canCrypto(){ return !!(window.crypto && crypto.subtle && crypto.subtle.digest); }
+  function sha256hex(s){
+    var data = new TextEncoder().encode(s);
+    return crypto.subtle.digest('SHA-256', data).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  function chipState(){
+    if(!chip) return;
+    chip.classList.remove('live','err');
+    if(!roomKey){ chip.textContent='Start live sync'; chip.title='Share one live checklist with your partner'; return; }
+    if(fails>=2){ chip.classList.add('err'); chip.textContent='Local only'; chip.title='Sync unreachable here. The claude.ai copy is offline by design; game night lives at '+LIVE_URL+'. Tap to leave sync on this device.'; return; }
+    chip.classList.add('live');
+    chip.textContent='Live';
+    chip.title = lastOk ? ('Synced '+Math.max(0,Math.round((Date.now()-lastOk)/1000))+'s ago · tap to leave') : 'Connecting…';
+  }
+
+  function sync(){
+    if(!roomKey) return;
+    if(syncing){ wantAnother=true; return; }
+    syncing = true;
+    var sent = Object.keys(dirty);
+    var payload = {};
+    sent.forEach(function(id){ if(items[id]) payload[id]=items[id]; });
+    var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+    var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+    fetch(SB_URL+'/rest/v1/rpc/erdtree_sync_room', {
+      method:'POST',
+      headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ p_room_key: roomKey, p_items: payload }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.json();
+    }).then(function(merged){
+      if(merged && typeof merged==='object'){
+        Object.keys(merged).forEach(function(id){
+          var m = merged[id];
+          if(!m || typeof m!=='object' || !m.v) return;
+          var local = items[id];
+          if(!local || (local.t||0) <= (m.t||0)) items[id] = { v:[m.v[0]?1:0, m.v[1]?1:0], t:(m.t||0) };
+        });
+        sent.forEach(function(id){
+          var m = merged[id];
+          if(!items[id] || (m && (items[id].t||0) <= (m.t||0))) delete dirty[id];
+        });
+      }
+      fails=0; lastOk=Date.now();
+      save(); paint(); chipState();
+    }).catch(function(){
+      fails++; chipState();
+    }).then(function(){
+      if(to) clearTimeout(to);
+      syncing=false;
+      if(wantAnother){ wantAnother=false; setTimeout(sync, 150); }
+    });
+  }
+
+  function queuePush(){
+    if(!roomKey) return;
+    if(pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(sync, 800);
+  }
+  function startPolling(){
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function(){ if(document.visibilityState==='visible') sync(); }, 5000);
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible' && roomKey) sync();
+  });
+
+  function join(pass){
+    return sha256hex('erdtree::'+pass.trim().toLowerCase()).then(function(hex){
+      roomKey = hex;
+      try{ localStorage.setItem(K_ROOM, hex); }catch(e){}
+      Object.keys(items).forEach(function(id){ dirty[id]=true; });
+      fails=0; chipState(); startPolling(); sync();
+    });
+  }
+  function leave(){
+    roomKey=null; fails=0;
+    try{ localStorage.removeItem(K_ROOM); }catch(e){}
+    if(pollTimer) clearInterval(pollTimer);
+    chipState();
+  }
+
+  if(chip){
+    if(!canCrypto() && !roomKey){ chip.disabled=true; chip.textContent='Sync unavailable'; chip.title='This context blocks passphrase derivation (needs a secure HTTPS page).'; }
+    chip.addEventListener('click', function(){
+      if(!roomKey){
+        if(dlg && dlg.showModal){ dlg.showModal(); var inp=document.getElementById('join-pass'); if(inp){ inp.value=''; setTimeout(function(){ inp.focus(); }, 50); } }
+        else { var p = prompt('Campaign passphrase (same on both devices):'); if(p) join(p); }
+      } else if(confirm('Leave live sync on this device? Your local pips stay; the shared room is untouched.')){
+        leave();
+      }
+    });
+  }
+  var joinGo=document.getElementById('join-go'), joinCancel=document.getElementById('join-cancel'), joinPass=document.getElementById('join-pass'), joinErr=document.getElementById('join-err');
+  if(joinGo) joinGo.addEventListener('click', function(){
+    var p = joinPass ? joinPass.value : '';
+    if(!p || p.trim().length < 4){ if(joinErr){ joinErr.hidden=false; joinErr.textContent='Give it at least 4 characters.'; } return; }
+    if(joinErr) joinErr.hidden=true;
+    join(p).then(function(){ if(dlg && dlg.close) dlg.close(); });
+  });
+  if(joinCancel) joinCancel.addEventListener('click', function(){ if(dlg && dlg.close) dlg.close(); });
+  if(joinPass) joinPass.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); if(joinGo) joinGo.click(); } });
+
+  var reset = document.getElementById('reset-tracker');
+  if(reset) reset.addEventListener('click', function(){
+    if(roomKey){
+      if(!confirm('You are in a LIVE shared campaign. This clears every pip for BOTH of you. Continue?')) return;
+      var now = Date.now();
+      Object.keys(items).forEach(function(id){ items[id]={v:[0,0],t:now}; dirty[id]=true; });
+      var s = seed();
+      Object.keys(s).forEach(function(id){ items[id]={v:s[id].v.slice(), t:now+1}; dirty[id]=true; });
+      save(); paint(); sync();
+    } else {
+      if(!confirm('Clear every pip on this device?')) return;
+      items = seed(); dirty={};
+      save(); paint();
+    }
+  });
+
+  document.querySelectorAll('.jump-menu a').forEach(function(a){
+    a.addEventListener('click', function(){ var j=document.querySelector('.jump'); if(j) j.removeAttribute('open'); });
+  });
+
+  paint(); save(); chipState();
+  if(roomKey){ startPolling(); sync(); }
+})();
+</script>
+</body>
+</html>
